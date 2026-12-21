@@ -6,5 +6,5 @@
  *   auth: { url: 'https://contas.linoa.com.br' }
  */
 window.LINOA_CONFIG = {
-  auth: null,
+  auth: { url: 'https://mac-mini-de-rafael.tail5c27cb.ts.net' },
 };
