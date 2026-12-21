@@ -18,7 +18,7 @@ As imagens nunca passam por este servidor: a análise continua 100% no navegador
 - Limite de tentativas: 5 logins por minuto por IP + e-mail → 429 `{"error":"limited"}`.
 - Erros: `{"error": "<codigo>", "message": "<texto em pt-BR opcional>"}`.
   Códigos usados pelo site: `invalid`, `inactive`, `expired`, `limited`, `wrong_current`, `weak`,
-  `not_registered`, `pending`, `provider`.
+  `not_registered`, `pending`, `provider`, `exists`, `rejected`.
 - Servidor só escuta em `127.0.0.1`; o túnel é a única porta de entrada.
 
 ## Endpoints
@@ -47,7 +47,9 @@ O site recebe do Google ou da Apple um ID token (JWT assinado) e o envia ao serv
    `exp` no futuro, `nonce` igual ao enviado e, no Google, `email_verified == true`.
 3. Procura a conta pelo `sub` do provedor já vinculado; se não houver, pelo e-mail (sem diferenciar
    maiúsculas). Na primeira vez, grava o vínculo (`provedor`, `sub`) na conta.
-4. Regra de acesso (padrão): só entra quem já foi cadastrado no app do Mac → senão `403 not_registered`.
+4. Regra de acesso: e-mail cadastrado e ativo → sessão. E-mail desconhecido → cria um **pedido de conta**
+   (ver abaixo) com nome/e-mail do provedor e responde `202` como `/signup`. Pedido já pendente → `202` com o
+   mesmo pedido. Pedido recusado → `403 rejected`.
    Conta desativada → `403 inactive`. Token inválido → `401 provider`.
 5. Devolve uma sessão Linoa igual à de `/login`.
 
@@ -57,6 +59,24 @@ o e-mail real. A Apple só envia o nome no primeiro login (`nome` no corpo, opci
 
 Configuração no app do Mac (tela Contas): ID de cliente do Google e Services ID da Apple, os mesmos
 de `assets/config.js`. O login com senha continua funcionando.
+
+## Pedidos de conta (cadastro com aprovação)
+
+Qualquer pessoa pode pedir uma conta no site; o admin aprova ou recusa na tela Contas do app.
+
+| Método | Caminho | Corpo | Resposta |
+|---|---|---|---|
+| POST | `/signup` | `{"nome","email","laboratorio","password"}` | `202 {"status":"pending","pedido":{"id","nome","email","criado_em"},"pending_token"}` · `409 exists` (e-mail já tem conta) · `400 weak` · `429 limited` |
+| GET | `/signup/status` | header `Authorization: Bearer <pending_token>` | `200 {"status":"pending"}` · `200 {"status":"approved","token","expires_at","user"}` (já entra) · `200 {"status":"rejected"}` · `401` token desconhecido |
+| DELETE | `/signup` | header `Authorization: Bearer <pending_token>` | `204` (a pessoa cancela o pedido) |
+
+- `pending_token`: opaco, 32 bytes, guardado como hash, válido 30 dias ou até o pedido ser decidido e lido.
+- Com Google/Apple, `password` não existe: a conta aprovada entra só pelo provedor (pode definir senha depois).
+- `GET /signup/status` aprovado devolve a sessão uma única vez e invalida o `pending_token`.
+- Limite: 5 pedidos por hora por IP.
+- O app mostra os pedidos pendentes na tela Contas (com contador/notificação), com nome, e-mail,
+  laboratório informado, origem (e-mail, Google, Apple) e data. Aprovar = criar a conta (papel padrão
+  `pesquisador`, editável na hora). Recusar = marcar recusado.
 
 ## Administração (só no app do Mac, sem API pública)
 
