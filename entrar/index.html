@@ -193,7 +193,13 @@
   const $ = (s) => document.querySelector(s);
   const A = window.LinoaAuth;
   const next = new URLSearchParams(location.search).get('next');
-  const dest = next && /^\/(?!\/)/.test(next) ? next : '../app/';
+  const dest = (() => {
+    if (!next) return '../app/';
+    try {
+      const u = new URL(next, location.origin);
+      return u.origin === location.origin && /^https?:$/.test(u.protocol) ? u.pathname + u.search + u.hash : '../app/';
+    } catch (e) { return '../app/'; }
+  })();
   const validEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
   let mode = 'login';
   const show = (id) => {
