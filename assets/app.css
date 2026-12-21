@@ -268,3 +268,23 @@ input[type=range] { accent-color: var(--lumen); width: 100%; }
   .pf-id { flex-wrap: wrap; }
   .pf-actions { margin-left: 0; width: 100%; }
 }
+
+/* Planta técnica no app */
+.stage {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px; background-position: center;
+  box-shadow: inset 0 0 0 1px var(--grid-strong);
+}
+.stage::before, .stage::after { content: ""; position: absolute; width: 7px; height: 7px; background: var(--node); z-index: 3; }
+.stage::before { left: 0; top: 0; } .stage::after { right: 0; bottom: 0; }
+.steps-run { position: relative; padding: 14px 18px 16px; border-radius: 20px; min-width: 220px; }
+.steps-run ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 7px; position: relative; }
+.steps-run ol::before { content: ""; position: absolute; left: 4.5px; top: 6px; bottom: 6px; width: 1px; background: var(--hairline); }
+.steps-run li { position: relative; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--graphite); transition: color 200ms var(--ease); }
+.steps-run li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--hairline); flex: none; transition: all 200ms var(--ease); z-index: 1; }
+.steps-run li.on { color: var(--ink); }
+.steps-run li.on::before { background: var(--lumen); box-shadow: 0 0 0 3px rgba(46,143,111,.15); }
+.steps-run li.cur { color: var(--lumen-ink); font-weight: 500; }
+.hist { position: relative; background-image: linear-gradient(var(--hairline) 1px, transparent 1px); background-size: 100% 25%; padding-top: 1px; }
+.hist i { transition: height 600ms var(--ease); transition-delay: calc(var(--i, 0) * 28ms); background: linear-gradient(180deg, var(--lumen), rgba(46,143,111,.28)); }
+.hist i:hover { background: var(--lumen-ink); }

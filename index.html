@@ -110,7 +110,7 @@
   /* Planta técnica */
   body.paper { background-color: var(--paper); }
   .band { margin: 0 auto; }
-  .band.frame { border-left: 0; border-right: 0; }
+  .band.bp-frame { border-left: 0; border-right: 0; }
   .pipe { min-width: 0; overflow: hidden; padding: 26px; border-radius: 0; background: rgba(250,251,250,.72); }
   .pipe__track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 4px 0 22px; }
   .pipe__line, .pipe__fill { position: absolute; left: 10%; right: 10%; top: 6px; height: 1px; background: var(--hairline); }
@@ -235,14 +235,14 @@
     </figure>
   </div>
 
-  <div class="wrap strip frame band" data-strip="scan" aria-hidden="true"><canvas></canvas><span class="strip__label">varredura · placa 01</span><span class="strip__label strip__label--r" data-count>detectados 000</span></div>
+  <div class="wrap strip bp-frame band" data-strip="scan" aria-hidden="true"><canvas></canvas><span class="strip__label">varredura · placa 01</span><span class="strip__label strip__label--r" data-count>detectados 000</span></div>
 
   <section id="como-funciona" class="wrap">
     <div class="sec-head reveal">
       <div><span class="crumb">01 / <b>Como funciona</b></span><h2>Da imagem ao número, em segundos.</h2></div>
       <p>A Linoa encontra cada objeto, mede e marca o que precisa de revisão. Você confere, ajusta e exporta.</p>
     </div>
-    <figure class="pipe frame reveal" style="margin:0 0 20px" data-pipeline data-src="assets/img/placa.jpg" data-kind="colonias" aria-label="As etapas reais da contagem, calculadas agora no seu navegador">
+    <figure class="pipe bp-frame reveal" style="margin:0 0 20px" data-pipeline data-src="assets/img/placa.jpg" data-kind="colonias" aria-label="As etapas reais da contagem, calculadas agora no seu navegador">
       <div class="pipe__track"><span class="pipe__line"></span><span class="pipe__fill"></span>
         <button class="pipe__node" type="button">Imagem</button><button class="pipe__node" type="button">Cinza</button><button class="pipe__node" type="button">Realce</button><button class="pipe__node" type="button">Limiar</button><button class="pipe__node" type="button">Contagem</button>
       </div>
@@ -255,7 +255,7 @@
       </div>
       <figcaption class="mono" style="font-size:11.5px;color:var(--graphite);margin-top:16px">Etapas reais, calculadas agora no seu navegador sobre um recorte da placa. Toque numa etapa para ver.</figcaption>
     </figure>
-    <div class="steps frame">
+    <div class="steps bp-frame">
       <article class="step reveal"><div class="step__n">01</div><div class="step__ic"><svg class="i"><use href="#i-upload"/></svg></div><h3>Arraste a imagem</h3><p>PNG ou JPG da câmera, do scanner ou do microscópio. No app para computador, também TIFF.</p></article>
       <article class="step reveal"><div class="step__n">02</div><div class="step__ic"><svg class="i"><use href="#i-scan"/></svg></div><h3>A Linoa encontra e mede</h3><p>Cada detecção tem confiança e diâmetro. As incertas ficam em âmbar para revisar.</p></article>
       <article class="step reveal"><div class="step__n">03</div><div class="step__ic"><svg class="i"><use href="#i-table"/></svg></div><h3>Revise e exporte</h3><p>Adicione ou remova com um clique. Exporte CSV e a imagem anotada.</p></article>
@@ -275,7 +275,7 @@
     </div>
   </section>
 
-  <div class="wrap strip frame band" data-strip="flow" style="height:150px" aria-hidden="true"><canvas></canvas><span class="strip__label">placa vista de cima</span></div>
+  <div class="wrap strip bp-frame band" data-strip="flow" style="height:150px" aria-hidden="true"><canvas></canvas><span class="strip__label">placa vista de cima</span></div>
 
   <section id="privacidade" class="wrap">
     <div class="privacy reveal">
@@ -301,13 +301,13 @@
           <li><svg class="i" style="color:var(--lumen)"><use href="#i-check"/></svg>Modelos que aprendem com o seu laboratório</li>
         </ul>
         <span class="chip"><span class="dot dot--amber"></span>Em teste fechado</span>
-        <figure class="growth frame" data-growth style="margin-top:26px"><div class="growth__head"><b>Experimento · curva de crescimento</b><span class="idx">DO 600 nm × tempo</span></div><svg role="img" aria-label="Curva de crescimento de exemplo, de 0 a 24 horas"></svg></figure>
+        <figure class="growth bp-frame" data-growth style="margin-top:26px"><div class="growth__head"><b>Experimento · curva de crescimento</b><span class="idx">DO 600 nm × tempo</span></div><svg role="img" aria-label="Curva de crescimento de exemplo, de 0 a 24 horas"></svg></figure>
       </div>
       <div class="mac__shot glass reveal"><img src="assets/img/mac-analise.jpg" alt="Tela de análise do app Linoa para computador contando 144 colônias numa placa" loading="lazy" width="1440" height="900"></div>
     </div>
   </section>
 
-  <div class="wrap strip frame band" data-strip="wave" style="height:110px" aria-hidden="true"><canvas></canvas><span class="strip__label">ao vivo · 2,2 quadros/s</span></div>
+  <div class="wrap strip bp-frame band" data-strip="wave" style="height:110px" aria-hidden="true"><canvas></canvas><span class="strip__label">ao vivo · 2,2 quadros/s</span></div>
 
   <section class="cta wrap reveal">
     <div class="mono-label">Comece agora</div>

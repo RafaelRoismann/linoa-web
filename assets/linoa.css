@@ -144,12 +144,12 @@ button, input, select { font: inherit; color: inherit; }
   background-size: 24px 24px;
   background-position: -1px -1px;
 }
-.frame { position: relative; border: 1px solid var(--grid-strong); }
-.frame > .node { position: absolute; width: 7px; height: 7px; background: var(--node); z-index: 2; pointer-events: none; }
-.frame > .node:nth-of-type(1) { left: -4px; top: -4px; }
-.frame > .node:nth-of-type(2) { right: -4px; top: -4px; }
-.frame > .node:nth-of-type(3) { left: -4px; bottom: -4px; }
-.frame > .node:nth-of-type(4) { right: -4px; bottom: -4px; }
+.bp-frame { position: relative; border: 1px solid var(--grid-strong); }
+.bp-frame > .node { position: absolute; width: 7px; height: 7px; background: var(--node); z-index: 2; pointer-events: none; }
+.bp-frame > .node:nth-of-type(1) { left: -4px; top: -4px; }
+.bp-frame > .node:nth-of-type(2) { right: -4px; top: -4px; }
+.bp-frame > .node:nth-of-type(3) { left: -4px; bottom: -4px; }
+.bp-frame > .node:nth-of-type(4) { right: -4px; bottom: -4px; }
 .strip { position: relative; height: 132px; overflow: hidden; }
 .strip canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .strip__label { position: absolute; z-index: 1; left: 14px; top: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--lumen-ink); background: rgba(245,246,244,.86); padding: 3px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }

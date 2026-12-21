@@ -305,7 +305,7 @@
   function renderPanel() {
     const doc = state.doc; if (!doc) return;
     const c = counts(doc);
-    $('#rCount').textContent = fmtInt(c.total);
+    rollCount($('#rCount'), c.total);
     $('#rUnit').textContent = `${unitFor(doc.kind, c.total)} na imagem`;
     $('#rDet').textContent = `${fmtInt(c.detected)} detectad${c.detected === 1 ? 'a' : 'as'}`;
     $('#rRev').textContent = `${fmtInt(c.review)} revisar`;
@@ -324,7 +324,9 @@
       const lo = Math.min(...ds), hi = Math.max(...ds), span = Math.max(1e-6, hi - lo);
       ds.forEach((v) => hist[Math.min(bins - 1, Math.floor((v - lo) / span * bins))]++);
       const m = Math.max(...hist);
-      $('#hist').innerHTML = hist.map((n) => `<i style="height:${n ? Math.max(4, n / m * 100) : 2}%" title="${fmtInt(n)}"></i>`).join('');
+      if ($$('#hist i').length !== bins) $('#hist').innerHTML = hist.map((_, i) => `<i style="height:2%;--i:${i}"></i>`).join('');
+      const bars = $$('#hist i');
+      requestAnimationFrame(() => hist.forEach((n, i) => { bars[i].style.height = (n ? Math.max(4, n / m * 100) : 2) + '%'; bars[i].title = `${fmtInt(n)} entre ${fmtInt(Math.round(lo + i * span / bins))} e ${fmtInt(Math.round(lo + (i + 1) * span / bins))} px`; }));
       $('#hMin').textContent = fmtInt(Math.round(lo)); $('#hMid').textContent = fmtInt(Math.round((lo + hi) / 2)); $('#hMax').textContent = fmtInt(Math.round(hi));
     } else { $('#hist').innerHTML = ''; $('#hMin').textContent = $('#hMid').textContent = $('#hMax').textContent = ''; }
     $('#undo').disabled = !state.undo.length; $('#redo').disabled = !state.redo.length;
@@ -357,7 +359,31 @@
     fr.style.width = Math.round(doc.W * s) + 'px'; fr.style.height = Math.round(doc.H * s) + 'px';
   }
 
-  function showBusy(on) { $('#busy').hidden = !on; }
+  // Etapas visíveis enquanto o detector roda; a última acende quando o resultado chega.
+  let stepT = 0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function showBusy(on) {
+    const b = $('#busy'), li = $$('#runSteps li');
+    clearInterval(stepT);
+    if (on) {
+      b.hidden = false; let k = 0;
+      const mark = () => li.forEach((el, j) => { el.classList.toggle('on', j <= k); el.classList.toggle('cur', j === k); });
+      mark(); stepT = setInterval(() => { if (k < li.length - 2) { k++; mark(); } }, 180);
+    } else {
+      if (b.hidden) return;
+      li.forEach((el) => { el.classList.add('on'); el.classList.remove('cur'); });
+      setTimeout(() => { b.hidden = true; }, 160);
+    }
+  }
+  let lastCount = null;
+  function rollCount(el, to) {
+    const from = lastCount == null || reduceMotion ? to : lastCount; lastCount = to;
+    if (from === to) { el.textContent = fmtInt(to); return; }
+    const t0 = performance.now(), dur = 700;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmtInt(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    setTimeout(() => { el.textContent = fmtInt(to); }, dur + 200);
+  }
 
   function snapshot() { state.undo.push(JSON.stringify(state.doc.dets)); if (state.undo.length > 100) state.undo.shift(); state.redo = []; }
   function changed() { renderOverlay(); renderPanel(); persist(state.doc); }

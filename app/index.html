@@ -120,7 +120,12 @@
               <img id="anImg" alt="">
               <svg id="overlay" class="overlay" aria-hidden="true"></svg>
               <div class="tip mono" id="tip" hidden></div>
-              <div class="busy" id="busy" hidden><span class="busy__scan"></span><span class="chip"><span class="dot"></span>Analisando…</span></div>
+              <div class="busy" id="busy" hidden><span class="busy__scan"></span>
+                <div class="steps-run glass glass--milk" role="status" aria-label="Analisando">
+                  <div class="mono-label" style="color:var(--lumen-ink)">Analisando</div>
+                  <ol id="runSteps"><li>Imagem</li><li>Cinza</li><li>Realce</li><li>Limiar</li><li>Contagem</li></ol>
+                </div>
+              </div>
             </div>
           </div>
           <div class="toolbar glass" role="toolbar" aria-label="Ferramentas">

@@ -11,7 +11,7 @@
 
   // ---------- molduras com nós ----------
   function frames(root = document) {
-    root.querySelectorAll('.frame').forEach((el) => {
+    root.querySelectorAll('.bp-frame').forEach((el) => {
       if (el.querySelector(':scope > .node')) return;
       for (let i = 0; i < 4; i++) { const n = document.createElement('i'); n.className = 'node'; n.setAttribute('aria-hidden', 'true'); el.appendChild(n); }
     });
