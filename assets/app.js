@@ -226,7 +226,7 @@
     if (!first) { go('inicio'); }
     if (failed.length) {
       const tif = failed.some((n) => /\.tiff?$/i.test(n));
-      toast(tif ? 'Este navegador não abre TIFF. Converta para PNG ou use o app para Mac.' : `Não foi possível abrir ${failed.length === 1 ? failed[0] : failed.length + ' arquivos'}. Verifique o formato.`, true);
+      toast(tif ? 'Este navegador não abre TIFF. Converta para PNG ou use o app Linoa para computador.' : `Não foi possível abrir ${failed.length === 1 ? failed[0] : failed.length + ' arquivos'}. Verifique o formato.`, true);
     } else if (ok > 1) toast(`${fmtInt(ok)} imagens analisadas. As outras estão em Recentes.`);
   }
 

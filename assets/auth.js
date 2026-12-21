@@ -1,8 +1,8 @@
 /*
  * Linoa — contas (login e perfil) no site.
- * As contas ficam no app Linoa do Mac do laboratório, que expõe uma API pequena
+ * As contas ficam no app Linoa do computador do laboratório, que expõe uma API pequena
  * (ver docs/api-contas.md) por um túnel HTTPS. A administração (criar pessoas,
- * papéis, desativar, redefinir senha) é feita no app do Mac.
+ * papéis, desativar, redefinir senha) é feita no app do computador.
  */
 (function () {
   'use strict';
@@ -26,10 +26,10 @@
     offline: 'O servidor de contas do laboratório não respondeu. Ele pode estar desligado. Tente de novo em instantes ou use o modo local.',
     disabled: 'As contas da Linoa ainda estão sendo ativadas. Use o modo local por enquanto.',
     expired: 'Sua sessão expirou. Entre de novo.',
-    recover: 'Peça ao administrador do laboratório para redefinir sua senha no app Linoa do Mac.',
+    recover: 'Peça ao administrador do laboratório para redefinir sua senha no app Linoa do computador do laboratório.',
     limited: 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.',
-    not_registered: 'Este e-mail ainda não tem acesso à Linoa. Peça ao administrador do laboratório para cadastrar você no app do Mac.',
-    pending: 'Pedido de acesso enviado. Assim que o administrador aprovar no app do Mac, você consegue entrar.',
+    not_registered: 'Este e-mail ainda não tem acesso à Linoa. Peça ao administrador do laboratório para cadastrar você no app Linoa do computador do laboratório.',
+    pending: 'Pedido de acesso enviado. Assim que o administrador aprovar no app Linoa, você consegue entrar.',
     provider: 'Não foi possível confirmar sua conta. Tente de novo ou entre com e-mail e senha.',
     cancelled: '',
   };
@@ -77,7 +77,7 @@
       return r;
     },
     providers,
-    /** Login com Google ou Apple: o servidor do Mac confere o token da conta e devolve uma sessão Linoa. */
+    /** Login com Google ou Apple: o servidor de contas confere o token da conta e devolve uma sessão Linoa. */
     async signInWith(provider, payload) {
       if (!providers[provider]) throw Object.assign(new Error(messages.disabled), { code: 'disabled' });
       const r = await call('/login/' + provider, { method: 'POST', body: payload, auth: false });
@@ -96,7 +96,7 @@
       const p = await call('/me');
       return Object.assign({ nome: '', laboratorio: '', papel: 'pesquisador', ativo: true }, p);
     },
-    /** O próprio usuário só altera preferências; nome, laboratório e papel vêm do app do Mac. */
+    /** O próprio usuário só altera preferências; nome, laboratório e papel vêm do app do computador. */
     async savePreferences(prefs) { await call('/me', { method: 'PATCH', body: { tipo_padrao: prefs.tipo_padrao } }); },
     async changePassword(atual, nova) { await call('/me/password', { method: 'POST', body: { atual, nova } }); },
     initials(p) {

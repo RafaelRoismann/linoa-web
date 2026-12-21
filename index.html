@@ -106,10 +106,61 @@
   footer a { text-decoration: none; }
   footer a:hover { color: var(--ink); }
 
+
+  /* Planta técnica */
+  body.paper { background-color: var(--paper); }
+  .band { margin: 0 auto; }
+  .band.frame { border-left: 0; border-right: 0; }
+  .pipe { min-width: 0; overflow: hidden; padding: 26px; border-radius: 0; background: rgba(250,251,250,.72); }
+  .pipe__track { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin: 4px 0 22px; }
+  .pipe__line, .pipe__fill { position: absolute; left: 10%; right: 10%; top: 6px; height: 1px; background: var(--hairline); }
+  .pipe__fill { right: auto; width: 0; background: var(--lumen); transition: width 700ms var(--ease); max-width: 80%; }
+  .pipe__node { position: relative; display: grid; justify-items: center; gap: 8px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--graphite); font-size: 13px; padding: 0; }
+  .pipe__node::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--hairline); transition: all 300ms var(--ease); }
+  .pipe__node.on::before { background: var(--lumen); box-shadow: 0 0 0 4px rgba(46,143,111,.14); }
+  .pipe__node.cur { color: var(--lumen-ink); font-weight: 500; }
+  .pipe__grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .pipe__cell { display: grid; gap: 8px; opacity: .38; transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+  .pipe__cell canvas { width: 100%; aspect-ratio: 1; border-radius: 14px; display: block; background: var(--mist); image-rendering: auto; box-shadow: 0 0 0 1px var(--hairline); }
+  .pipe__cell .idx { display: flex; justify-content: space-between; }
+  .pipe__cell b { font-weight: 500; font-size: 14px; }
+  .pipe__cell span[data-stat] { font-family: var(--mono); font-size: 11.5px; color: var(--graphite); font-variant-numeric: tabular-nums; }
+  .pipe[data-k="0"] .pipe__cell:nth-child(-n+1) { opacity: 1; }
+  .pipe[data-k="0"] .pipe__cell:nth-child(1) { transform: translateY(-4px); }
+  .pipe[data-k="1"] .pipe__cell:nth-child(-n+2) { opacity: 1; }
+  .pipe[data-k="1"] .pipe__cell:nth-child(2) { transform: translateY(-4px); }
+  .pipe[data-k="2"] .pipe__cell:nth-child(-n+3) { opacity: 1; }
+  .pipe[data-k="2"] .pipe__cell:nth-child(3) { transform: translateY(-4px); }
+  .pipe[data-k="3"] .pipe__cell:nth-child(-n+4) { opacity: 1; }
+  .pipe[data-k="3"] .pipe__cell:nth-child(4) { transform: translateY(-4px); }
+  .pipe[data-k="4"] .pipe__cell:nth-child(-n+5) { opacity: 1; }
+  .pipe[data-k="4"] .pipe__cell:nth-child(5) { transform: translateY(-4px); }
+  
+  .steps { gap: 0; }
+  .step { border-radius: 0; background: rgba(250,251,250,.6); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-right: 1px solid var(--grid-strong); }
+  .step:last-child { border-right: 0; }
+  .use__body .idx { display: block; margin-bottom: 6px; }
+  .growth { padding: 22px 22px 14px; background: rgba(250,251,250,.72); margin-top: 26px; }
+  .growth__head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 8px; }
+  .growth__head b { font-weight: 500; }
+  .growth svg { width: 100%; height: auto; display: block; }
+  .growth .g-grid { stroke: var(--hairline); stroke-width: 1; }
+  .growth .g-tick { font-family: var(--mono); font-size: 10.5px; fill: var(--graphite); }
+  .growth .g-val { font-family: var(--mono); font-size: 11px; fill: var(--lumen-ink); opacity: 0; transition: opacity 400ms var(--ease) 1.6s; }
+  .growth .g-line { fill: none; stroke: var(--lumen); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.8s var(--ease); }
+  .growth .g-pt { fill: var(--paper); stroke: var(--lumen); stroke-width: 1.6; opacity: 0; transition: opacity 300ms var(--ease); transition-delay: calc(var(--i) * 120ms + 200ms); }
+  .growth.drawn .g-line { stroke-dashoffset: 0; } .growth.drawn .g-pt, .growth.drawn .g-val { opacity: 1; }
+
   .reveal { opacity: 0; transform: translateY(14px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
   .reveal.in { opacity: 1; transform: none; }
 
   @media (max-width: 980px) {
+    .pipe { padding: 18px; }
+    .pipe__track { display: none; }
+    .pipe__grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+    .pipe__cell { flex: 0 0 62%; scroll-snap-align: start; opacity: 1 !important; transform: none !important; }
+    .step { border-right: 0; border-bottom: 1px solid var(--grid-strong); }
+    .step:last-child { border-bottom: 0; }
     .hero { grid-template-columns: 1fr; padding-top: 56px; gap: 40px; }
     .steps { grid-template-columns: 1fr; }
     .step { min-height: 0; }
@@ -130,7 +181,7 @@
   }
 </style>
 </head>
-<body>
+<body class="paper">
 <div class="atmosphere" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -150,7 +201,7 @@
       <a href="#como-funciona">Como funciona</a>
       <a href="#aplicacoes">Aplicações</a>
       <a href="#privacidade">Privacidade</a>
-      <a href="#mac">Para Mac</a>
+      <a href="#mac">App para computador</a>
     </nav>
     <a class="btn btn--dark btn--sm" href="entrar/">Entrar</a>
   </div>
@@ -184,38 +235,55 @@
     </figure>
   </div>
 
+  <div class="wrap strip frame band" data-strip="scan" aria-hidden="true"><canvas></canvas><span class="strip__label">varredura · placa 01</span><span class="strip__label strip__label--r" data-count>detectados 000</span></div>
+
   <section id="como-funciona" class="wrap">
     <div class="sec-head reveal">
-      <div><div class="mono-label">Como funciona</div><h2>Da imagem ao número, em segundos.</h2></div>
+      <div><span class="crumb">01 / <b>Como funciona</b></span><h2>Da imagem ao número, em segundos.</h2></div>
       <p>A Linoa encontra cada objeto, mede e marca o que precisa de revisão. Você confere, ajusta e exporta.</p>
     </div>
-    <div class="steps">
-      <article class="step glass reveal"><div class="step__n">01</div><div class="step__ic"><svg class="i"><use href="#i-upload"/></svg></div><h3>Arraste a imagem</h3><p>PNG ou JPG da câmera, do scanner ou do microscópio. No Mac, também TIFF.</p></article>
-      <article class="step glass reveal"><div class="step__n">02</div><div class="step__ic"><svg class="i"><use href="#i-scan"/></svg></div><h3>A Linoa encontra e mede</h3><p>Cada detecção tem confiança e diâmetro. As incertas ficam em âmbar para revisar.</p></article>
-      <article class="step glass reveal"><div class="step__n">03</div><div class="step__ic"><svg class="i"><use href="#i-table"/></svg></div><h3>Revise e exporte</h3><p>Adicione ou remova com um clique. Exporte CSV e a imagem anotada.</p></article>
+    <figure class="pipe frame reveal" style="margin:0 0 20px" data-pipeline data-src="assets/img/placa.jpg" data-kind="colonias" aria-label="As etapas reais da contagem, calculadas agora no seu navegador">
+      <div class="pipe__track"><span class="pipe__line"></span><span class="pipe__fill"></span>
+        <button class="pipe__node" type="button">Imagem</button><button class="pipe__node" type="button">Cinza</button><button class="pipe__node" type="button">Realce</button><button class="pipe__node" type="button">Limiar</button><button class="pipe__node" type="button">Contagem</button>
+      </div>
+      <div class="pipe__grid">
+        <div class="pipe__cell"><canvas></canvas><span class="idx"><span>01</span><span>entrada</span></span><b>A foto da placa</b><span data-stat="px"></span></div>
+        <div class="pipe__cell"><canvas></canvas><span class="idx"><span>02</span><span>luminância</span></span><b>Só a luz importa</b><span data-stat="bg"></span></div>
+        <div class="pipe__cell"><canvas></canvas><span class="idx"><span>03</span><span>top-hat</span></span><b>O fundo some</b><span data-stat="thr"></span></div>
+        <div class="pipe__cell"><canvas></canvas><span class="idx"><span>04</span><span>Otsu</span></span><b>Objeto ou fundo</b><span data-stat="comp"></span></div>
+        <div class="pipe__cell"><canvas></canvas><span class="idx"><span>05</span><span>medição</span></span><b>Cada um marcado</b><span data-stat="count"></span></div>
+      </div>
+      <figcaption class="mono" style="font-size:11.5px;color:var(--graphite);margin-top:16px">Etapas reais, calculadas agora no seu navegador sobre um recorte da placa. Toque numa etapa para ver.</figcaption>
+    </figure>
+    <div class="steps frame">
+      <article class="step reveal"><div class="step__n">01</div><div class="step__ic"><svg class="i"><use href="#i-upload"/></svg></div><h3>Arraste a imagem</h3><p>PNG ou JPG da câmera, do scanner ou do microscópio. No app para computador, também TIFF.</p></article>
+      <article class="step reveal"><div class="step__n">02</div><div class="step__ic"><svg class="i"><use href="#i-scan"/></svg></div><h3>A Linoa encontra e mede</h3><p>Cada detecção tem confiança e diâmetro. As incertas ficam em âmbar para revisar.</p></article>
+      <article class="step reveal"><div class="step__n">03</div><div class="step__ic"><svg class="i"><use href="#i-table"/></svg></div><h3>Revise e exporte</h3><p>Adicione ou remova com um clique. Exporte CSV e a imagem anotada.</p></article>
     </div>
   </section>
 
   <section id="aplicacoes" class="wrap">
     <div class="sec-head reveal">
-      <div><div class="mono-label">Aplicações</div><h2>Um olhar para cada bancada.</h2></div>
+      <div><span class="crumb">02 / <b>Aplicações</b></span><h2>Um olhar para cada bancada.</h2></div>
       <p>Microbiologia, cultura celular, sementes e reprodução animal. Cada tipo de análise tem ajustes próprios.</p>
     </div>
     <div class="uses">
-      <a class="use glass reveal" href="app/?amostra=placa" style="text-decoration:none"><div class="use__img"><img src="assets/img/placa.jpg" alt="" loading="lazy"></div><div class="use__body"><h3>Colônias</h3><p>Contagem em placa de Petri, com histograma de diâmetros.</p></div></a>
-      <a class="use glass reveal" href="app/?amostra=celulas" style="text-decoration:none"><div class="use__img"><img src="assets/img/celulas.jpg" alt="" loading="lazy"></div><div class="use__body"><h3>Células</h3><p>Campos de microscopia, células coradas ou em contraste.</p></div></a>
-      <a class="use glass reveal" href="app/?amostra=sementes" style="text-decoration:none"><div class="use__img"><img src="assets/img/sementes.jpg" alt="" loading="lazy"></div><div class="use__body"><h3>Sementes</h3><p>Lotes sobre fundo claro, com tamanho de cada grão.</p></div></a>
-      <a class="use glass reveal" href="app/" style="text-decoration:none"><div class="use__img use__img--ipvl" aria-hidden="true" id="ipvlArt"></div><div class="use__body"><h3>Furos IPVL</h3><p>Furos na membrana perivitelina, com densidade por mm².</p></div></a>
+      <a class="use glass reveal" href="app/?amostra=placa" style="text-decoration:none"><div class="use__img"><img src="assets/img/placa.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">01</span><h3>Colônias</h3><p>Contagem em placa de Petri, com histograma de diâmetros.</p></div></a>
+      <a class="use glass reveal" href="app/?amostra=celulas" style="text-decoration:none"><div class="use__img"><img src="assets/img/celulas.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">02</span><h3>Células</h3><p>Campos de microscopia, células coradas ou em contraste.</p></div></a>
+      <a class="use glass reveal" href="app/?amostra=sementes" style="text-decoration:none"><div class="use__img"><img src="assets/img/sementes.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">03</span><h3>Sementes</h3><p>Lotes sobre fundo claro, com tamanho de cada grão.</p></div></a>
+      <a class="use glass reveal" href="app/" style="text-decoration:none"><div class="use__img use__img--ipvl" aria-hidden="true" id="ipvlArt"></div><div class="use__body"><span class="idx">04</span><h3>Furos IPVL</h3><p>Furos na membrana perivitelina, com densidade por mm².</p></div></a>
     </div>
   </section>
+
+  <div class="wrap strip frame band" data-strip="flow" style="height:150px" aria-hidden="true"><canvas></canvas><span class="strip__label">placa vista de cima</span></div>
 
   <section id="privacidade" class="wrap">
     <div class="privacy reveal">
       <div class="privacy__bg" role="img" aria-label="Silhueta de pesquisadora ao microscópio, desfocada"></div>
       <div class="privacy__in">
-        <div class="mono-label">Privacidade</div>
+        <div class="mono-label">03 / Privacidade</div>
         <h2>Contagem exata, sem nuvem.</h2>
-        <p>Tudo roda localmente. A análise acontece no seu navegador ou no seu Mac, e suas imagens não saem do laboratório.</p>
+        <p>Tudo roda localmente. A análise acontece no seu navegador ou no seu computador, e suas imagens não saem do laboratório.</p>
         <div class="privacy__facts"><span>Sem upload</span><span>Sem conta obrigatória</span><span>Análises guardadas só no seu navegador</span></div>
       </div>
     </div>
@@ -224,19 +292,22 @@
   <section id="mac" class="wrap">
     <div class="mac">
       <div class="reveal">
-        <div class="mono-label">Linoa para Mac</div>
-        <h2>O laboratório inteiro, no seu Mac.</h2>
-        <p>O app nativo para macOS adiciona câmera ao vivo do microscópio, experimentos e modelos treinados com as suas imagens.</p>
+        <span class="crumb">04 / <b>Linoa para computador</b></span>
+        <h2>O laboratório inteiro, no seu computador.</h2>
+        <p>O app para computador adiciona câmera ao vivo do microscópio, experimentos e modelos treinados com as suas imagens.</p>
         <ul>
           <li><svg class="i" style="color:var(--lumen)"><use href="#i-check"/></svg>Contagem ao vivo pela câmera</li>
           <li><svg class="i" style="color:var(--lumen)"><use href="#i-check"/></svg>Experimentos com curvas ao longo do tempo</li>
           <li><svg class="i" style="color:var(--lumen)"><use href="#i-check"/></svg>Modelos que aprendem com o seu laboratório</li>
         </ul>
         <span class="chip"><span class="dot dot--amber"></span>Em teste fechado</span>
+        <figure class="growth frame" data-growth style="margin-top:26px"><div class="growth__head"><b>Experimento · curva de crescimento</b><span class="idx">DO 600 nm × tempo</span></div><svg role="img" aria-label="Curva de crescimento de exemplo, de 0 a 24 horas"></svg></figure>
       </div>
-      <div class="mac__shot glass reveal"><img src="assets/img/mac-analise.jpg" alt="Tela de análise do app Linoa para Mac contando 144 colônias numa placa" loading="lazy" width="1440" height="900"></div>
+      <div class="mac__shot glass reveal"><img src="assets/img/mac-analise.jpg" alt="Tela de análise do app Linoa para computador contando 144 colônias numa placa" loading="lazy" width="1440" height="900"></div>
     </div>
   </section>
+
+  <div class="wrap strip frame band" data-strip="wave" style="height:110px" aria-hidden="true"><canvas></canvas><span class="strip__label">ao vivo · 2,2 quadros/s</span></div>
 
   <section class="cta wrap reveal">
     <div class="mono-label">Comece agora</div>
@@ -254,6 +325,7 @@
 </footer>
 
 <script src="assets/detector.js"></script>
+<script src="assets/blueprint.js"></script>
 <script>
 (() => {
   // Arte dos furos IPVL (pontos escuros pseudoaleatórios)

@@ -1,5 +1,5 @@
 /*
- * Linoa — detector clássico, 100% local (porta do Detector.swift do app Mac).
+ * Linoa — detector clássico, 100% local (porta do Detector.swift do app para computador).
  *
  * 1. Tons de cinza já reduzidos para o tamanho de trabalho (feito no app).
  * 2. Fundo por abertura (objetos claros) ou fechamento (objetos escuros).
@@ -312,7 +312,27 @@
     return { detections: dets, elapsedMs, polarityUsed: used };
   }
 
-  const api = { detect, settingsFor, PRESETS, DEFAULTS };
+  /**
+   * Etapas intermediárias do pipeline regular, para visualização (site e app).
+   * Devolve a imagem em cinza, o realce (top-hat), o limiar de Otsu, a máscara e os componentes.
+   */
+  function explain(rgba, w, h, settings) {
+    const s = Object.assign({}, DEFAULTS, settings || {});
+    const g = toGray(rgba, w, h);
+    const bright = s.polarity !== 'dark';
+    const r = Math.max(6, Math.floor(Math.max(w, h) / 22));
+    const bg = bright ? dilate(erode(g, w, h, r), w, h, r) : erode(dilate(g, w, h, r), w, h, r);
+    const top = new Float32Array(w * h);
+    let maxT = 0;
+    for (let i = 0; i < top.length; i++) { top[i] = bright ? g[i] - bg[i] : bg[i] - g[i]; if (top[i] > maxT) maxT = top[i]; }
+    const thr = Math.max(otsu(top), 0.035) * Math.max(0.4, Math.min(1.6, 2.0 - s.sensitivity));
+    const mask = new Uint8Array(w * h);
+    for (let i = 0; i < mask.length; i++) mask[i] = top[i] > thr ? 1 : 0;
+    const comps = components(top, w, h, thr + 1e-7, thr);
+    return { gray: g, background: bg, top, maxTop: maxT, threshold: thr, radius: r, mask, components: comps.length };
+  }
+
+  const api = { detect, explain, settingsFor, PRESETS, DEFAULTS };
   root.LinoaDetector = api;
 
   // Modo Web Worker
