@@ -57,6 +57,22 @@
   .btn--apple { color: #fff; background: #000; box-shadow: 0 8px 22px rgba(0,0,0,.18); font-weight: 500; }
   .btn--apple:hover { background: #111; box-shadow: 0 12px 28px rgba(0,0,0,.22); }
   .btn--apple svg { width: 17px; height: 17px; margin-top: -2px; }
+  .swap { text-align: center; font-size: 13.5px; color: var(--graphite); margin: 18px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hint { font-size: 12px; color: var(--graphite); font-weight: 400; }
+  .wait { display: grid; gap: 0; margin: 6px 0 24px; padding: 18px 18px 6px; border-radius: 20px; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .wait li { position: relative; list-style: none; display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 0 0 16px; font-size: 14px; }
+  .wait li::before { content: ""; width: 12px; height: 12px; margin: 3px 0 0 4px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--hairline); z-index: 1; }
+  .wait li:not(:last-child)::after { content: ""; position: absolute; left: 9.5px; top: 16px; bottom: 0; width: 1px; background: var(--hairline); }
+  .wait li.done::before { background: var(--lumen); box-shadow: 0 0 0 3px rgba(46,143,111,.14); }
+  .wait li.done:not(:last-child)::after { background: var(--lumen); }
+  .wait li.cur::before { background: var(--amber); box-shadow: 0 0 0 0 rgba(242,201,76,.5); animation: ping 1.8s var(--ease) infinite; }
+  .wait li.bad::before { background: var(--error); }
+  .wait li b { font-weight: 500; display: block; }
+  .wait li span { color: var(--graphite); font-size: 12.5px; }
+  .wait ul { margin: 0; padding: 0; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(242,201,76,0); } 100% { box-shadow: 0 0 0 0 rgba(242,201,76,0); } }
+  @media (prefers-reduced-motion: reduce) { .wait li.cur::before { animation: none; } }
   [hidden] { display: none !important; }
 
   @media (max-width: 760px) {
@@ -86,6 +102,7 @@
       <h1>Veja o que importa.</h1>
       <p class="sub">Entre para continuar seus experimentos.</p>
       <div class="notice" id="notice" hidden><span class="dot dot--amber"></span><span>As contas da Linoa ainda estão sendo ativadas. Por enquanto, use o modo local: tudo funciona, e as análises ficam neste navegador.</span></div>
+      <div class="slot" data-slot="login"></div>
       <div class="social" id="social" hidden>
         <div class="gbtn" id="gBtn" hidden></div>
         <button type="button" class="btn btn--apple" id="appleBtn" hidden><svg><use href="#i-apple"/></svg>Continuar com Apple</button>
@@ -106,8 +123,55 @@
         <button class="btn btn--primary" id="submit" type="submit">Entrar</button>
         <div class="or">ou</div>
         <a class="btn" href="../app/" id="local">Continuar sem conta (modo local)</a>
+        <p class="swap">Ainda não tem conta? <button type="button" class="link" id="toSignup">Pedir uma conta</button></p>
         <p style="margin:2px 0 0;text-align:center;font-size:12px;color:var(--graphite)">Ao entrar, você concorda com a <a href="../privacidade/" style="color:inherit">política de privacidade</a>.</p>
       </form>
+    </section>
+
+
+    <!-- Pedir conta -->
+    <section id="vSignup" hidden>
+      <h1>Pedir uma conta.</h1>
+      <p class="sub">O administrador do laboratório recebe o pedido no app Linoa e aprova o seu acesso.</p>
+      <div class="slot" data-slot="signup"></div>
+      <form id="fSignup" novalidate>
+        <label>Nome
+          <input type="text" id="suNome" autocomplete="name" placeholder="Seu nome" required>
+          <span class="err" id="suNomeErr"></span>
+        </label>
+        <label>E-mail
+          <input type="email" id="suEmail" autocomplete="email" placeholder="voce@laboratorio.br" required>
+          <span class="err" id="suEmailErr"></span>
+        </label>
+        <label>Laboratório <span class="hint">opcional</span>
+          <input type="text" id="suLab" autocomplete="organization" placeholder="Ex.: Lab. de Microbiologia">
+        </label>
+        <label>Senha <span class="hint">mínimo de 10 caracteres</span>
+          <span class="input"><input type="password" id="suPass" autocomplete="new-password" placeholder="Crie uma senha" required><button type="button" class="eye" data-eye="suPass" aria-label="Mostrar senha"><svg class="i"><use href="#i-eye"/></svg></button></span>
+          <span class="err" id="suPassErr"></span>
+        </label>
+        <div class="msg bad" id="signupMsg" role="alert" hidden></div>
+        <button class="btn btn--primary" id="suSubmit" type="submit">Enviar pedido</button>
+      </form>
+      <p class="swap">Já tem conta? <button type="button" class="link" id="toLogin">Entrar</button></p>
+    </section>
+
+    <!-- Aguardando aprovação -->
+    <section id="vPending" hidden>
+      <h1 id="pTitle">Aguardando aprovação.</h1>
+      <p class="sub" id="pSub">Seu pedido foi enviado ao administrador do laboratório. Esta tela se atualiza sozinha.</p>
+      <div class="wait"><ul>
+        <li class="done" id="pS1"><div><b>Pedido enviado</b><span id="pSince"></span></div></li>
+        <li class="cur" id="pS2"><div><b id="pS2t">Em análise pelo administrador</b><span id="pChecked">verificando…</span></div></li>
+        <li id="pS3"><div><b id="pS3t">Conta liberada</b><span id="pEmail"></span></div></li>
+      </ul></div>
+      <div class="msg" id="pendingMsg" role="status" hidden></div>
+      <div style="display:grid;gap:10px">
+        <button class="btn btn--primary" id="pEnter" type="button" hidden>Entrar</button>
+        <button class="btn" id="pCheck" type="button">Verificar agora</button>
+        <a class="btn btn--quiet" href="../app/">Usar em modo local enquanto isso</a>
+      </div>
+      <p class="swap"><button type="button" class="link" id="pCancel">Cancelar pedido</button></p>
     </section>
 
     <!-- Esqueci a senha -->
@@ -134,7 +198,15 @@
   const next = new URLSearchParams(location.search).get('next');
   const dest = next && /^\/(?!\/)/.test(next) ? next : '../app/';
   const validEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
-  const show = (id) => ['vLogin', 'vForgot'].forEach((v) => { $('#' + v).hidden = v !== id; });
+  let mode = 'login';
+  const show = (id) => {
+    ['vLogin', 'vForgot', 'vSignup', 'vPending'].forEach((v) => { $('#' + v).hidden = v !== id; });
+    mode = id === 'vSignup' ? 'signup' : 'login';
+    const slot = document.querySelector(`[data-slot="${mode}"]`);
+    if (slot && $('#social')) slot.after($('#social'));
+    if ($('#socialMsg')) $('#socialMsg').hidden = true;
+    if (id === 'vPending') startPolling(); else stopPolling();
+  };
   const setErr = (input, el, text) => { el.textContent = text || ''; input.setAttribute('aria-invalid', text ? 'true' : 'false'); };
 
   if (!A.enabled) $('#notice').hidden = false;
@@ -142,12 +214,14 @@
 
   const last = localStorage.getItem('linoa.lastEmail'); if (last) $('#email').value = last;
 
-  $('#eye').addEventListener('click', () => {
-    const p = $('#pass'), on = p.type === 'password';
-    p.type = on ? 'text' : 'password';
-    $('#eye').setAttribute('aria-label', on ? 'Ocultar senha' : 'Mostrar senha');
-    $('#eye use').setAttribute('href', on ? '#i-eye-off' : '#i-eye');
+  const eye = (btn, input) => btn.addEventListener('click', () => {
+    const on = input.type === 'password';
+    input.type = on ? 'text' : 'password';
+    btn.setAttribute('aria-label', on ? 'Ocultar senha' : 'Mostrar senha');
+    btn.querySelector('use').setAttribute('href', on ? '#i-eye-off' : '#i-eye');
   });
+  eye($('#eye'), $('#pass'));
+  eye(document.querySelector('[data-eye="suPass"]'), $('#suPass'));
 
   $('#fLogin').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -165,10 +239,73 @@
     } catch (err) {
       $('#loginMsg').textContent = err.message; $('#loginMsg').hidden = false;
       if (err.code === 'invalid') { $('#pass').value = ''; $('#pass').focus(); }
+      if (err.code === 'pending' && A.pending()) show('vPending');
     } finally { b.disabled = false; b.textContent = 'Entrar'; }
   });
 
   $('#toForgot').addEventListener('click', () => show('vForgot'));
+  $('#toSignup').addEventListener('click', () => { if ($('#email').value) $('#suEmail').value = $('#email').value; show('vSignup'); $('#suNome').focus(); });
+  $('#toLogin').addEventListener('click', () => show('vLogin'));
+
+  // ---------- pedir conta ----------
+  $('#fSignup').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nome = $('#suNome').value.trim(), email = $('#suEmail').value.trim(), lab = $('#suLab').value.trim(), pass = $('#suPass').value;
+    setErr($('#suNome'), $('#suNomeErr'), nome ? '' : 'Digite seu nome.');
+    setErr($('#suEmail'), $('#suEmailErr'), validEmail(email) ? '' : 'Confira o e-mail.');
+    setErr($('#suPass'), $('#suPassErr'), pass.length >= 10 ? '' : 'Use pelo menos 10 caracteres.');
+    $('#signupMsg').hidden = true;
+    if (!nome || !validEmail(email) || pass.length < 10) return;
+    const b = $('#suSubmit'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Enviando…';
+    try {
+      await A.signUp({ nome, email, laboratorio: lab, password: pass }, 'email');
+      localStorage.setItem('linoa.lastEmail', email);
+      $('#suPass').value = '';
+      show('vPending');
+    } catch (err) {
+      $('#signupMsg').textContent = err.message; $('#signupMsg').hidden = false;
+      if (err.code === 'exists') { $('#email').value = email; }
+    } finally { b.disabled = false; b.textContent = 'Enviar pedido'; }
+  });
+
+  // ---------- aguardando aprovação ----------
+  const rel = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'agora há pouco' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} dia${m >= 2880 ? 's' : ''}`; };
+  let pollT = 0;
+  function renderPending(p) {
+    if (!p) return;
+    $('#pSince').textContent = rel(p.since) + (p.via && p.via !== 'email' ? ` · com ${p.via === 'google' ? 'Google' : 'Apple'}` : '');
+    $('#pEmail').textContent = p.email || '';
+    const ok = p.status === 'approved', bad = p.status === 'rejected';
+    $('#pS2').className = ok ? 'done' : bad ? 'bad' : 'cur';
+    $('#pS3').className = ok ? 'done' : '';
+    $('#pS2t').textContent = ok ? 'Aprovado pelo administrador' : bad ? 'Pedido não aprovado' : 'Em análise pelo administrador';
+    $('#pChecked').textContent = p.checked ? 'verificado ' + rel(p.checked) : 'verificando…';
+    $('#pTitle').textContent = ok ? 'Conta aprovada.' : bad ? 'Pedido não aprovado.' : 'Aguardando aprovação.';
+    $('#pSub').textContent = ok ? 'Pronto. Entre para começar a usar a Linoa.' : bad ? (p.message || A.messages.rejected) : 'Seu pedido foi enviado ao administrador do laboratório. Esta tela se atualiza sozinha.';
+    $('#pEnter').hidden = !ok; $('#pCheck').hidden = ok || bad; $('#pCancel').textContent = bad ? 'Fechar' : 'Cancelar pedido';
+    $('#pCancel').parentElement.hidden = ok;
+  }
+  async function check() {
+    try { const p = await A.pendingStatus(); renderPending(p); if (p && p.status !== 'pending') stopPolling(); }
+    catch (err) { $('#pChecked').textContent = err.code === 'offline' ? 'o servidor do laboratório não respondeu; tento de novo em instantes' : err.message; }
+  }
+  function startPolling() { stopPolling(); renderPending(A.pending()); check(); pollT = setInterval(() => { if (!document.hidden) check(); }, 30000); }
+  function stopPolling() { clearInterval(pollT); pollT = 0; }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && pollT) check(); });
+  $('#pCheck').addEventListener('click', check);
+  $('#pEnter').addEventListener('click', () => {
+    const p = A.pending(); A.clearPending();
+    if (p && p.email) $('#email').value = p.email;
+    show('vLogin');
+    if (p && p.via === 'email') $('#pass').focus();
+  });
+  $('#pCancel').addEventListener('click', async () => {
+    const p = A.pending();
+    if (p && p.status === 'pending') { try { await A.cancelSignup(); } catch (err) { $('#pendingMsg').textContent = err.message; $('#pendingMsg').className = 'msg bad'; $('#pendingMsg').hidden = false; return; } }
+    else A.clearPending();
+    show('vLogin');
+  });
+  if (!A.session() && A.enabled && A.pending()) show('vPending');
   $('#backLogin').addEventListener('click', () => show('vLogin'));
 
   // Google e Apple: aparecem só quando configurados em assets/config.js.
@@ -177,8 +314,21 @@
   const socialErr = (err) => { if (!err || !err.message) return; $('#socialMsg').textContent = err.message; $('#socialMsg').hidden = false; };
   const finish = async (provider, payload) => {
     $('#socialMsg').hidden = true;
-    try { const r = await A.signInWith(provider, payload); if (r.user && r.user.email) localStorage.setItem('linoa.lastEmail', r.user.email); location.href = dest; }
-    catch (err) { socialErr(err); }
+    const extra = mode === 'signup' ? { nome: $('#suNome').value.trim() || payload.nome, laboratorio: $('#suLab').value.trim() } : {};
+    try {
+      if (mode === 'signup') throw Object.assign(new Error(''), { code: 'not_registered' });
+      const r = await A.signInWith(provider, payload);
+      if (r.user && r.user.email) localStorage.setItem('linoa.lastEmail', r.user.email);
+      location.href = dest;
+    } catch (err) {
+      if (err.code === 'not_registered') {
+        try { await A.signUp(Object.assign({ provider }, payload, extra), provider); show('vPending'); }
+        catch (e2) { if (e2.code === 'exists') { try { await A.signInWith(provider, payload); location.href = dest; return; } catch (e3) { socialErr(e3); return; } } socialErr(e2); }
+      } else if (err.code === 'pending') {
+        if (!A.pending()) { try { await A.signUp(Object.assign({ provider }, payload, extra), provider); } catch { /* já existe um pedido */ } }
+        if (A.pending()) show('vPending'); else socialErr(err);
+      } else socialErr(err);
+    }
   };
   const appleOk = P.apple && location.protocol === 'https:' && location.hostname === 'linoa.com.br';
   if (P.google || appleOk) $('#social').hidden = false;

@@ -8,6 +8,7 @@
   'use strict';
   const cfg = (window.LINOA_CONFIG || {}).auth;
   const KEY = 'linoa.session';
+  const PKEY = 'linoa.pending';
   const listeners = new Set();
   const enabled = !!(cfg && cfg.url);
   const base = enabled ? cfg.url.replace(/\/+$/, '') + '/api/v1' : '';
@@ -32,13 +33,22 @@
     pending: 'Pedido de acesso enviado. Assim que o administrador aprovar no app Linoa, você consegue entrar.',
     provider: 'Não foi possível confirmar sua conta. Tente de novo ou entre com e-mail e senha.',
     cancelled: '',
+    exists: 'Este e-mail já tem conta na Linoa. Entre com ele.',
+    rejected: 'Seu pedido de conta não foi aprovado. Fale com o administrador do laboratório.',
+    weak: 'A senha precisa ter pelo menos 10 caracteres.',
+    not_pending: 'Este pedido já foi analisado.',
   };
+  messages.pending = 'Sua conta ainda aguarda a aprovação do administrador do laboratório.';
 
-  async function call(path, { method = 'GET', body, auth = true } = {}) {
+  function readPending() { try { return JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch { return null; } }
+  function writePending(p) { if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); }
+
+  async function call(path, { method = 'GET', body, auth = true, bearer } = {}) {
     const s = readSession();
     const headers = { Accept: 'application/json' };
     if (body) headers['Content-Type'] = 'application/json';
-    if (auth && s) headers.Authorization = 'Bearer ' + s.token;
+    if (bearer) headers.Authorization = 'Bearer ' + bearer;
+    else if (auth && s) headers.Authorization = 'Bearer ' + s.token;
     let res;
     try {
       res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
@@ -49,7 +59,7 @@
     let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = null; }
     if (!res.ok) {
       const code = (data && data.error) || String(res.status);
-      if (res.status === 401 && auth) { writeSession(null); }
+      if (res.status === 401 && auth && !bearer) { writeSession(null); }
       const msg = messages[code] || (res.status === 401 ? (auth ? messages.expired : messages.invalid)
         : res.status === 429 ? messages.limited : res.status >= 500 ? messages.offline : (data && data.message) || 'Algo não saiu como esperado. Tente de novo.');
       throw Object.assign(new Error(msg), { code, status: res.status });
@@ -73,7 +83,7 @@
     async signIn(email, password) {
       if (!enabled) throw Object.assign(new Error(messages.disabled), { code: 'disabled' });
       const r = await call('/login', { method: 'POST', body: { email, password }, auth: false });
-      writeSession({ token: r.token, expires_at: r.expires_at, user: r.user });
+      writeSession({ token: r.token, expires_at: r.expires_at, user: r.user }); writePending(null);
       return r;
     },
     providers,
@@ -81,10 +91,32 @@
     async signInWith(provider, payload) {
       if (!providers[provider]) throw Object.assign(new Error(messages.disabled), { code: 'disabled' });
       const r = await call('/login/' + provider, { method: 'POST', body: payload, auth: false });
-      writeSession({ token: r.token, expires_at: r.expires_at, user: r.user, via: provider });
+      writeSession({ token: r.token, expires_at: r.expires_at, user: r.user, via: provider }); writePending(null);
       return r;
     },
     nonce() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); },
+    /** Pedido de conta: com senha ({nome,email,laboratorio,password}) ou com provedor ({provider,credential|id_token,nonce,...}). */
+    async signUp(payload, via) {
+      if (!enabled) throw Object.assign(new Error(messages.disabled), { code: 'disabled' });
+      const r = await call('/signup', { method: 'POST', body: payload, auth: false });
+      const p = { token: r.signup_token, email: r.email || payload.email || '', nome: r.nome || payload.nome || '', via: via || payload.provider || 'email', since: Date.now(), status: 'pending' };
+      writePending(p);
+      return p;
+    },
+    pending: readPending,
+    async pendingStatus() {
+      const p = readPending(); if (!p || !enabled) return null;
+      const r = await call('/signup/status', { auth: false, bearer: p.token });
+      p.status = r.status; p.message = r.message || ''; p.checked = Date.now();
+      writePending(p);
+      return p;
+    },
+    async cancelSignup() {
+      const p = readPending();
+      if (p && enabled) { try { await call('/signup', { method: 'DELETE', auth: false, bearer: p.token }); } catch (e) { if (e.status !== 409 && e.status !== 401) throw e; } }
+      writePending(null);
+    },
+    clearPending() { writePending(null); },
     async signOut() {
       const s = readSession();
       if (enabled && s) { try { await call('/logout', { method: 'POST' }); } catch { /* já expirada ou servidor fora */ } }
