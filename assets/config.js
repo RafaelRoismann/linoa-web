@@ -12,6 +12,7 @@
 window.LINOA_CONFIG = {
   auth: {
     url: 'https://mac-mini-de-rafael.tail5c27cb.ts.net',
+    google: { clientId: '634686857404-aj8o2npv4kekg5aupojpbt0bdk22kdrm.apps.googleusercontent.com' },
     apple: { clientId: 'br.com.linoa.web', redirectURI: 'https://linoa.com.br/entrar/' },
   },
 };
