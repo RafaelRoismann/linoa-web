@@ -179,7 +179,8 @@
     try { const r = await A.signInWith(provider, payload); if (r.user && r.user.email) localStorage.setItem('linoa.lastEmail', r.user.email); location.href = dest; }
     catch (err) { socialErr(err); }
   };
-  if (P.google || P.apple) $('#social').hidden = false;
+  const appleOk = P.apple && location.protocol === 'https:' && location.hostname === 'linoa.com.br';
+  if (P.google || appleOk) $('#social').hidden = false;
 
   if (P.google) {
     const nonce = A.nonce();
@@ -191,7 +192,7 @@
     }).catch(() => socialErr({ message: 'Não foi possível carregar o login do Google. Confira a conexão.' }));
   }
 
-  if (P.apple) {
+  if (appleOk) {
     const b = $('#appleBtn'); b.hidden = false;
     let ready = load('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/pt_BR/appleid.auth.js');
     b.addEventListener('click', async () => {
@@ -199,7 +200,7 @@
       try {
         await ready;
         const nonce = A.nonce();
-        AppleID.auth.init({ clientId: P.apple, scope: 'name email', redirectURI: location.origin + location.pathname, state: A.nonce(), nonce, usePopup: true });
+        AppleID.auth.init({ clientId: P.apple, scope: 'name email', redirectURI: ((window.LINOA_CONFIG.auth || {}).apple || {}).redirectURI || 'https://linoa.com.br/entrar/', state: A.nonce(), nonce, usePopup: true });
         const r = await AppleID.auth.signIn();
         const n = r.user && r.user.name ? [r.user.name.firstName, r.user.name.lastName].filter(Boolean).join(' ') : undefined;
         await finish('apple', { id_token: r.authorization.id_token, nonce, nome: n });

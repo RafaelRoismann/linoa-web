@@ -10,5 +10,8 @@
  *   apple:  { clientId: 'br.com.linoa.web' }   // Services ID do Apple Developer
  */
 window.LINOA_CONFIG = {
-  auth: { url: 'https://mac-mini-de-rafael.tail5c27cb.ts.net' },
+  auth: {
+    url: 'https://mac-mini-de-rafael.tail5c27cb.ts.net',
+    apple: { clientId: 'br.com.linoa.web', redirectURI: 'https://linoa.com.br/entrar/' },
+  },
 };
