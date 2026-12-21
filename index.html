@@ -181,6 +181,51 @@
     .demo__result { left: 12px; bottom: 12px; min-width: 0; padding: 12px 16px; }
     .demo__count { font-size: 48px; }
   }
+
+  /* ornamentos */
+  .hero { position: relative; isolation: isolate; }
+  .orbits { position: absolute; z-index: -1; width: min(980px, 74vw); aspect-ratio: 1; right: -16%; top: 50%; transform: translateY(-50%); pointer-events: none; mask-image: radial-gradient(closest-side, #000 72%, transparent); -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+  .orbits canvas { width: 100%; height: 100%; display: block; }
+  .ticker { overflow: hidden; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: 11px 0; margin-bottom: 28px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .ticker__track { display: flex; align-items: center; gap: 22px; width: max-content; animation: tick 60s linear infinite; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--graphite); white-space: nowrap; }
+  .ticker__track i { width: 5px; height: 5px; background: var(--node); opacity: .55; flex: none; }
+  .ticker__track span:nth-of-type(5n+2) { color: var(--lumen-ink); }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  .ruler { position: relative; height: 18px; margin: 0 0 30px; }
+  .ruler__ticks { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(36,113,90,.38) 0 1px, transparent 1px 24px) bottom / 100% 6px no-repeat, repeating-linear-gradient(90deg, rgba(36,113,90,.5) 0 1px, transparent 1px 120px) bottom / 100% 14px no-repeat; border-bottom: 1px solid rgba(36,113,90,.25); transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease); }
+  .ruler__mark { position: absolute; bottom: -4px; left: 0; width: 9px; height: 9px; background: var(--node); transform: translateX(-50%); transition: left 2.2s var(--ease) .3s; }
+  .ruler.on .ruler__ticks { transform: none; }
+  .ruler.on .ruler__mark { left: 62%; animation: rulerMark 9s ease-in-out 2.6s infinite alternate; }
+  @keyframes rulerMark { from { left: 62%; } to { left: 84%; } }
+  .instruments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-top: 0; }
+  .inst { position: relative; padding: 18px; min-height: 340px; display: flex; flex-direction: column; background: rgba(255,255,255,.35); }
+  .inst__head, .inst__foot { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--graphite); font-variant-numeric: tabular-nums; }
+  .inst__head .idx { color: var(--lumen-ink); }
+  .inst svg, .inst canvas { flex: 1; width: 100%; min-height: 0; display: block; margin: 10px 0; }
+  .inst canvas { height: 250px; flex: none; }
+  .inst svg { max-height: 260px; }
+  .o-grid { fill: none; stroke: rgba(36,113,90,.14); }
+  .o-petal { fill: rgba(46,143,111,.22); stroke: rgba(36,113,90,.5); stroke-width: .6; transform-origin: 150px 150px; transform: scale(.2); opacity: 0; transition: transform .9s var(--ease) calc(var(--i) * 28ms), opacity .6s calc(var(--i) * 28ms); }
+  .o-petal.hot { fill: rgba(242,201,76,.55); stroke: rgba(176,134,20,.7); }
+  [data-rose].on .o-petal { transform: none; opacity: 1; }
+  .o-core { fill: none; stroke: rgba(36,113,90,.35); stroke-dasharray: 2 4; }
+  .o-spin { transform-origin: 150px 150px; animation: spin 90s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .o-arc { fill: none; stroke: rgba(36,113,90,.2); stroke-width: 1; }
+  .o-arc.hot { stroke: var(--lumen); stroke-width: 3; stroke-linecap: round; }
+  .o-tick { stroke: rgba(36,113,90,.3); } .o-tick.big { stroke: rgba(36,113,90,.6); }
+  .o-needle { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; } .o-hub { fill: var(--ink); }
+  .inst__val { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin-top: -64px; padding-bottom: 18px; }
+  .inst__val b { font-weight: 300; font-size: 54px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .inst__val span { font-family: var(--mono); font-size: 13px; color: var(--graphite); }
+  main { overflow-x: clip; }
+  .cta { position: relative; isolation: isolate; overflow: hidden; padding: 170px 0 160px; }
+  .cta__ring { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(860px, 150vw); transform: translate(-50%, -50%); animation: ringSpin 80s linear infinite; }
+  .cta__ring text { font-family: var(--mono); font-size: 11.5px; letter-spacing: .32em; fill: rgba(36,113,90,.5); }
+  .cta__ring-c { fill: none; stroke: rgba(36,113,90,.14); stroke-dasharray: 1 5; }
+  @keyframes ringSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  @media (max-width: 900px) { .instruments { grid-template-columns: 1fr; } .orbits { width: 130vw; right: -55%; top: 72%; opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { .ticker__track, .o-spin, .cta__ring, .ruler.on .ruler__mark { animation: none; } }
 </style>
 </head>
 <body class="paper">
@@ -211,6 +256,7 @@
 
 <main>
   <div class="wrap hero">
+    <div class="orbits" data-orbits aria-hidden="true"></div>
     <div>
       <div class="mono-label">Linoa · visão computacional local</div>
       <h1>Veja o que<br>importa.</h1>
@@ -237,9 +283,12 @@
     </figure>
   </div>
 
+  <div class="ticker" data-ticker aria-hidden="true"></div>
+
   <div class="wrap strip bp-frame band" data-strip="scan" aria-hidden="true"><canvas></canvas><span class="strip__label">varredura · placa 01</span><span class="strip__label strip__label--r" data-count>detectados 000</span></div>
 
   <section id="como-funciona" class="wrap">
+    <div class="ruler" data-ruler aria-hidden="true"></div>
     <div class="sec-head reveal">
       <div><span class="crumb">01 / <b>Como funciona</b></span><h2>Da imagem ao número, em segundos.</h2></div>
       <p>A Linoa encontra cada objeto, mede e marca o que precisa de revisão. Você confere, ajusta e exporta.</p>
@@ -265,6 +314,7 @@
   </section>
 
   <section id="aplicacoes" class="wrap">
+    <div class="ruler" data-ruler aria-hidden="true"></div>
     <div class="sec-head reveal">
       <div><span class="crumb">02 / <b>Aplicações</b></span><h2>Um olhar para cada bancada.</h2></div>
       <p>Microbiologia, cultura celular, sementes e reprodução animal. Cada tipo de análise tem ajustes próprios.</p>
@@ -275,6 +325,12 @@
       <a class="use glass reveal" href="app/?amostra=sementes" style="text-decoration:none"><div class="use__img"><img src="assets/img/real/sementes.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">03</span><h3>Sementes</h3><p>Lotes sobre fundo claro, com tamanho de cada grão.</p><span class="use__src">Foto real · USDA-ARS · domínio público</span></div></a>
       <a class="use glass reveal" href="app/" style="text-decoration:none"><div class="use__img"><img src="assets/img/real/ipvl.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">04</span><h3>Furos IPVL</h3><p>Furos na membrana perivitelina, com densidade por mm².</p><span class="use__src">Foto real · Krohn et al., 2019 · CC BY 4.0</span></div></a>
     </div>
+  </section>
+
+  <section class="wrap instruments" aria-hidden="true">
+    <div class="inst bp-frame reveal" data-rose><div class="inst__head"><span class="idx">A</span><span>orientação das colônias</span></div><svg></svg><div class="inst__foot"><span>36 setores</span><span>0–360°</span></div></div>
+    <div class="inst bp-frame reveal" data-field><div class="inst__head"><span class="idx">B</span><span data-xy>x 0000 · y 0000</span></div><canvas></canvas><div class="inst__foot"><span>campo 20×</span><span>mais próximo em âmbar</span></div></div>
+    <div class="inst bp-frame reveal" data-gauge><div class="inst__head"><span class="idx">C</span><span>incubadora</span></div><svg></svg><div class="inst__val"><b data-val>37,0</b><span>°C</span></div></div>
   </section>
 
   <div class="wrap strip bp-frame band" data-strip="flow" style="height:150px" aria-hidden="true"><canvas></canvas><span class="strip__label">placa vista de cima</span></div>
@@ -292,6 +348,7 @@
   </section>
 
   <section id="mac" class="wrap">
+    <div class="ruler" data-ruler aria-hidden="true"></div>
     <div class="mac">
       <div class="reveal">
         <span class="crumb">04 / <b>Linoa para computador</b></span>
@@ -312,6 +369,7 @@
   <div class="wrap strip bp-frame band" data-strip="wave" style="height:110px" aria-hidden="true"><canvas></canvas><span class="strip__label">ao vivo · 2,2 quadros/s</span></div>
 
   <section class="cta wrap reveal">
+    <svg class="cta__ring" viewBox="0 0 400 400" aria-hidden="true"><defs><path id="ringPath" d="M200 200m-172 0a172 172 0 1 1 344 0a172 172 0 1 1-344 0"/></defs><circle cx="200" cy="200" r="150" class="cta__ring-c"/><circle cx="200" cy="200" r="194" class="cta__ring-c"/><text><textPath href="#ringPath">VEJA O QUE IMPORTA · CONTE · MEÇA · REVISE · EXPORTE · SEM NUVEM · NO SEU LABORATÓRIO · </textPath></text></svg>
     <div class="mono-label">Comece agora</div>
     <h2>Veja o que importa.</h2>
     <a class="btn btn--primary" href="entrar/" style="--h:52px;padding:0 30px;font-size:15.5px">Entrar na Linoa <svg class="i"><use href="#i-arrow"/></svg></a>
@@ -328,6 +386,7 @@
 
 <script src="assets/detector.js"></script>
 <script src="assets/blueprint.js"></script>
+<script src="assets/ornaments.js"></script>
 <script>
 (() => {
   // Revelar ao rolar
