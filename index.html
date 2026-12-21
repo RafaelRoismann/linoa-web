@@ -268,24 +268,24 @@
       <div class="hero__note"><span class="lock"><svg class="i"><use href="#i-lock"/></svg></span>Roda no seu navegador. Nada é enviado para servidores.</div>
     </div>
 
-    <figure class="demo glass" style="margin:0" aria-label="Demonstração: contagem de colônias numa placa de Petri">
+    <figure class="demo glass" style="margin:0" aria-label="Demonstração: contagem de núcleos de células numa foto real de microscopia">
       <div class="demo__stage">
-        <img id="demoImg" src="assets/img/placa.jpg" alt="Placa de Petri com colônias bacterianas claras sobre ágar" width="1400" height="1400" fetchpriority="high">
-        <svg id="demoSvg" viewBox="0 0 1400 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <img id="demoImg" src="assets/img/real/nucleos.jpg" alt="Núcleos de células HeLa corados em azul, foto real de microscopia de fluorescência" width="1140" height="1140" fetchpriority="high">
+        <svg id="demoSvg" viewBox="0 0 1140 1140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
         <div class="demo__scan" id="demoScan"></div>
         <div class="demo__result glass glass--milk" aria-live="polite">
           <div class="mono-label" style="color:var(--lumen-ink)">Resultado</div>
           <div class="demo__count" id="demoCount">—</div>
-          <div class="demo__unit">colônias na imagem</div>
+          <div class="demo__unit">núcleos na imagem</div>
         </div>
       </div>
-      <figcaption class="demo__caption"><span>Placa de Petri · ágar nutriente</span><span class="mono" id="demoTime">contando…</span></figcaption>
+      <figcaption class="demo__caption"><span>Células HeLa · <a href="creditos/" style="color:inherit">foto real</a></span><span class="mono" id="demoTime">contando…</span></figcaption>
     </figure>
   </div>
 
   <div class="ticker" data-ticker aria-hidden="true"></div>
 
-  <div class="wrap strip bp-frame band" data-strip="scan" aria-hidden="true"><canvas></canvas><span class="strip__label">varredura · placa 01</span><span class="strip__label strip__label--r" data-count>detectados 000</span></div>
+  <div class="wrap strip bp-frame band" data-strip="scan" aria-hidden="true"><canvas></canvas><span class="strip__label">varredura · campo 01</span><span class="strip__label strip__label--r" data-count>detectados 000</span></div>
 
   <section id="como-funciona" class="wrap">
     <div class="ruler" data-ruler aria-hidden="true"></div>
@@ -293,18 +293,18 @@
       <div><span class="crumb">01 / <b>Como funciona</b></span><h2>Da imagem ao número, em segundos.</h2></div>
       <p>A Linoa encontra cada objeto, mede e marca o que precisa de revisão. Você confere, ajusta e exporta.</p>
     </div>
-    <figure class="pipe bp-frame reveal" style="margin:0 0 20px" data-pipeline data-src="assets/img/placa.jpg" data-kind="colonias" aria-label="As etapas reais da contagem, calculadas agora no seu navegador">
+    <figure class="pipe bp-frame reveal" style="margin:0 0 20px" data-pipeline data-src="assets/img/real/nucleos.jpg" data-kind="celulas" data-crop="1" data-polarity="bright" aria-label="As etapas reais da contagem, calculadas agora no seu navegador">
       <div class="pipe__track"><span class="pipe__line"></span><span class="pipe__fill"></span>
         <button class="pipe__node" type="button">Imagem</button><button class="pipe__node" type="button">Cinza</button><button class="pipe__node" type="button">Realce</button><button class="pipe__node" type="button">Limiar</button><button class="pipe__node" type="button">Contagem</button>
       </div>
       <div class="pipe__grid">
-        <div class="pipe__cell"><canvas></canvas><span class="idx"><span>01</span><span>entrada</span></span><b>A foto da placa</b><span data-stat="px"></span></div>
+        <div class="pipe__cell"><canvas></canvas><span class="idx"><span>01</span><span>entrada</span></span><b>A foto do microscópio</b><span data-stat="px"></span></div>
         <div class="pipe__cell"><canvas></canvas><span class="idx"><span>02</span><span>luminância</span></span><b>Só a luz importa</b><span data-stat="bg"></span></div>
         <div class="pipe__cell"><canvas></canvas><span class="idx"><span>03</span><span>top-hat</span></span><b>O fundo some</b><span data-stat="thr"></span></div>
         <div class="pipe__cell"><canvas></canvas><span class="idx"><span>04</span><span>Otsu</span></span><b>Objeto ou fundo</b><span data-stat="comp"></span></div>
         <div class="pipe__cell"><canvas></canvas><span class="idx"><span>05</span><span>medição</span></span><b>Cada um marcado</b><span data-stat="count"></span></div>
       </div>
-      <figcaption class="mono" style="font-size:11.5px;color:var(--graphite);margin-top:16px">Etapas reais, calculadas agora no seu navegador sobre um recorte da placa. Toque numa etapa para ver.</figcaption>
+      <figcaption class="mono" style="font-size:11.5px;color:var(--graphite);margin-top:16px">Etapas reais, calculadas agora no seu navegador sobre um recorte de uma foto real. Toque numa etapa para ver.</figcaption>
     </figure>
     <div class="steps bp-frame">
       <article class="step reveal"><div class="step__n">01</div><div class="step__ic"><svg class="i"><use href="#i-upload"/></svg></div><h3>Arraste a imagem</h3><p>PNG ou JPG da câmera, do scanner ou do microscópio. No app para computador, também TIFF.</p></article>
@@ -412,7 +412,7 @@
     const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0, w, h);
     const data = ctx.getImageData(0, 0, w, h).data;
     setTimeout(() => {
-      const r = LinoaDetector.detect(data, w, h, s, LinoaDetector.settingsFor('colonias'));
+      const r = LinoaDetector.detect(data, w, h, s, LinoaDetector.settingsFor('celulas'));
       const dets = r.detections.slice().sort((a, b) => (a.y - b.y) || (a.x - b.x));
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.innerHTML = dets.map((d) => `<path d="${bracket(d)}"${d.status === 'review' ? ' class="rev"' : ''}/>`).join('');

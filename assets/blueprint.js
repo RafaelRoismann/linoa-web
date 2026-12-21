@@ -144,12 +144,12 @@
     const cvs = el.querySelectorAll('canvas'), stats = el.querySelectorAll('[data-stat]');
     const nodes = el.querySelectorAll('.pipe__node'), bar = el.querySelector('.pipe__fill');
     img.onload = () => {
-      const S = 240, sw = Math.min(img.naturalWidth, img.naturalHeight) * 0.46;
-      const sx = img.naturalWidth * 0.18, sy = img.naturalHeight * 0.2;
+      const S = 240, f = parseFloat(el.dataset.crop || '0.46'), sw = Math.min(img.naturalWidth, img.naturalHeight) * f;
+      const sx = (img.naturalWidth - sw) * (f < 0.9 ? 0.33 : 0.5), sy = (img.naturalHeight - sw) * (f < 0.9 ? 0.37 : 0.5);
       const c = document.createElement('canvas'); c.width = S; c.height = S;
       const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, sx, sy, sw, sw, 0, 0, S, S);
       const rgba = cx.getImageData(0, 0, S, S).data;
-      const set = LinoaDetector.settingsFor(el.dataset.kind || 'colonias');
+      const set = Object.assign({}, LinoaDetector.settingsFor(el.dataset.kind || 'colonias'), el.dataset.polarity ? { polarity: el.dataset.polarity } : {});
       const ex = LinoaDetector.explain(rgba, S, S, set);
       const r = LinoaDetector.detect(rgba, S, S, 1, set);
       const paint = (i, fn) => { const k = cvs[i]; if (!k) return; k.width = S; k.height = S; const g = k.getContext('2d'); const id = g.createImageData(S, S); fn(id.data); g.putImageData(id, 0, 0); return g; };
