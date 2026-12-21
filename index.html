@@ -74,6 +74,8 @@
   .use__img { aspect-ratio: 4/3.3; border-radius: 22px; overflow: hidden; background: var(--mist); position: relative; }
   .use__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
   .use:hover .use__img img { transform: scale(1.04); }
+  .use__src { display: block; margin-top: 10px; font: 500 11px/1.3 var(--mono, ui-monospace, monospace); letter-spacing: .02em; color: var(--graphite); text-decoration: none; }
+  .use__src:hover { color: var(--ink); }
   .use__img--ipvl { background: radial-gradient(60% 60% at 40% 40%, #f3ece0, #d9cdb8); }
   .use__img--ipvl i { position: absolute; border-radius: 50%; background: #5b4a3a; opacity: .75; }
   .use__body { padding: 16px 12px 12px; }
@@ -271,7 +273,7 @@
       <a class="use glass reveal" href="app/?amostra=placa" style="text-decoration:none"><div class="use__img"><img src="assets/img/placa.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">01</span><h3>Colônias</h3><p>Contagem em placa de Petri, com histograma de diâmetros.</p></div></a>
       <a class="use glass reveal" href="app/?amostra=celulas" style="text-decoration:none"><div class="use__img"><img src="assets/img/celulas.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">02</span><h3>Células</h3><p>Campos de microscopia, células coradas ou em contraste.</p></div></a>
       <a class="use glass reveal" href="app/?amostra=sementes" style="text-decoration:none"><div class="use__img"><img src="assets/img/sementes.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">03</span><h3>Sementes</h3><p>Lotes sobre fundo claro, com tamanho de cada grão.</p></div></a>
-      <a class="use glass reveal" href="app/" style="text-decoration:none"><div class="use__img use__img--ipvl" aria-hidden="true" id="ipvlArt"></div><div class="use__body"><span class="idx">04</span><h3>Furos IPVL</h3><p>Furos na membrana perivitelina, com densidade por mm².</p></div></a>
+      <a class="use glass reveal" href="app/" style="text-decoration:none"><div class="use__img"><img src="assets/img/real/ipvl.jpg" alt="" loading="lazy"></div><div class="use__body"><span class="idx">04</span><h3>Furos IPVL</h3><p>Furos na membrana perivitelina, com densidade por mm².</p><span class="use__src">Foto real · Krohn et al., 2019 · CC BY 4.0</span></div></a>
     </div>
   </section>
 
@@ -320,7 +322,7 @@
   <div class="wrap">
     <a class="logo" href="./" style="font-size:17px"><svg class="mark" style="color:var(--ink);width:20px;height:20px"><use href="#mark"/></svg>linoa</a>
     <span>© 2026 Linoa Labs · Visão computacional que fica no seu laboratório.</span>
-    <span style="display:flex;gap:18px"><a href="privacidade/">Privacidade</a><a href="entrar/">Entrar</a></span>
+    <span style="display:flex;gap:18px"><a href="privacidade/">Privacidade</a><a href="creditos/">Créditos das imagens</a><a href="entrar/">Entrar</a></span>
   </div>
 </footer>
 
@@ -328,15 +330,6 @@
 <script src="assets/blueprint.js"></script>
 <script>
 (() => {
-  // Arte dos furos IPVL (pontos escuros pseudoaleatórios)
-  const art = document.getElementById('ipvlArt');
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 46; i++) {
-    const d = 3 + rnd() * 6, el = document.createElement('i');
-    el.style.cssText = `left:${4 + rnd() * 90}%;top:${4 + rnd() * 88}%;width:${d}px;height:${d}px`;
-    art.appendChild(el);
-  }
-
   // Revelar ao rolar
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
