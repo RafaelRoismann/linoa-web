@@ -299,6 +299,8 @@
         if (k < 1) requestAnimationFrame(step); else scan.classList.remove('run');
       };
       requestAnimationFrame(step);
+      // aba em segundo plano pausa o rAF: garante o estado final
+      setTimeout(() => { paths.forEach((p) => p.classList.add('on')); countEl.textContent = fmt.format(total); scan.classList.remove('run'); }, dur + 300);
       timeEl.textContent = `contado agora, no seu navegador · ${fmt.format(Math.round(r.elapsedMs))} ms`;
     }, reduce ? 0 : 600);
   }
