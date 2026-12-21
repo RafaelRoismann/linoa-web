@@ -249,7 +249,8 @@
     $$('.nav-item').forEach((b) => { b.classList.toggle('on', b.dataset.view === view); b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'); });
     if (location.hash.slice(1) !== view) history.replaceState(null, '', '#' + view);
     if (view === 'analise') { $('#anEmpty').hidden = !!state.doc; $('#an').hidden = !state.doc; fit(); }
-    document.title = { inicio: 'Linoa', analise: state.doc ? `${state.doc.name} · Linoa` : 'Análise · Linoa', aovivo: 'Ao vivo · Linoa' }[view];
+    document.title = { inicio: 'Linoa', analise: state.doc ? `${state.doc.name} · Linoa` : 'Análise · Linoa', aovivo: 'Ao vivo · Linoa', perfil: 'Perfil · Linoa' }[view];
+    if (view === 'perfil') renderProfile();
   }
 
   // ---------- Início ----------
@@ -259,7 +260,7 @@
     $('#dropTitle').textContent = KINDS[state.kind].drop;
     $('#liveKinds').innerHTML = Object.entries(KINDS).map(([k, v]) => `<button data-kind="${k}" class="${k === state.kind ? 'on' : ''}">${v.label}</button>`).join('');
   }
-  function setKind(k) { state.kind = k; localStorage.setItem('linoa.kind', k); renderKinds(); }
+  function setKind(k) { state.kind = k; localStorage.setItem('linoa.kind', k); renderKinds(); const sel = $('#pfKind'); if (sel) sel.value = k; }
 
   function renderRecents() {
     const list = recents.list();
@@ -574,22 +575,83 @@
     $('#camSel').addEventListener('change', (e) => startCamera(e.target.value));
     $('#liveKinds').addEventListener('click', (e) => { const b = e.target.closest('[data-kind]'); if (b) setKind(b.dataset.kind); });
 
-    window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['inicio', 'analise', 'aovivo'].includes(v) && v !== state.view) go(v); });
+    window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['inicio', 'analise', 'aovivo', 'perfil'].includes(v) && v !== state.view) go(v); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopCamera(); });
   }
 
   function undo() { if (!state.undo.length) return; state.redo.push(JSON.stringify(state.doc.dets)); state.doc.dets = JSON.parse(state.undo.pop()); changed(); }
   function redo() { if (!state.redo.length) return; state.undo.push(JSON.stringify(state.doc.dets)); state.doc.dets = JSON.parse(state.redo.pop()); changed(); }
 
+
+  // ---------- conta e perfil ----------
+  const Auth = window.LinoaAuth;
+  let profile = null;
+  async function loadProfile() {
+    profile = null;
+    if (Auth && Auth.enabled && Auth.session()) {
+      try { profile = await Auth.profile(); }
+      catch (e) { const ss = Auth.session(); profile = ss ? { email: ss.user.email, nome: '', papel: '', offline: true } : null; }
+      if (profile && profile.ativo === false) { await Auth.signOut(); profile = null; toast(Auth.messages.inactive, true); }
+      if (profile && profile.tipo_padrao && KINDS[profile.tipo_padrao] && !localStorage.getItem('linoa.kindSet')) setKind(profile.tipo_padrao);
+    }
+    renderAccount();
+  }
+  function renderAccount() {
+    const on = !!profile;
+    const name = on ? (profile.nome || profile.email) : 'Modo local';
+    $('#sideName').textContent = name;
+    $('#sideSub').textContent = on ? (profile.offline ? 'Servidor do laboratório offline' : profile.laboratorio || Auth.papelLabel(profile.papel)) : 'Entrar na sua conta';
+    $('#sideAvatar').innerHTML = on ? esc(Auth.initials(profile)) : '<svg class="i"><use href="#i-user"/></svg>';
+    renderProfile();
+  }
+  function renderProfile() {
+    const on = !!profile;
+    $('#pfAvatar').innerHTML = on ? esc(Auth.initials(profile)) : '<svg class="i"><use href="#i-user"/></svg>';
+    $('#pfName').textContent = on ? (profile.nome || profile.email) : 'Modo local';
+    $('#pfEmail').textContent = on ? profile.email : (Auth && Auth.enabled ? 'Sem conta conectada' : 'Contas do laboratório em ativação');
+    $('#pfSignIn').hidden = on; $('#pfSignOut').hidden = !on;
+    $('#pfAccount').hidden = !on; $('#pfSecurity').hidden = !on; $('#pfLocal').hidden = on;
+    if (on) { $('#pfLab').textContent = profile.offline ? 'Servidor offline' : profile.laboratorio || '—'; $('#pfRole').textContent = profile.offline ? '—' : Auth.papelLabel(profile.papel); }
+    $('#pfKind').value = state.kind;
+    const n = recents.list().length;
+    $('#pfData').textContent = n ? `${fmtInt(n)} ${n === 1 ? 'análise guardada' : 'análises guardadas'} neste navegador, com imagens e ajustes.` : 'Nenhuma análise guardada neste navegador.';
+    $('#pfClear').disabled = !n;
+  }
+  function bindProfile() {
+    $('#pfKind').innerHTML = Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+    $('#pfKind').addEventListener('change', async (e) => {
+      setKind(e.target.value); localStorage.setItem('linoa.kindSet', '1');
+      if (profile) { try { await Auth.savePreferences({ tipo_padrao: e.target.value }); } catch { /* fica local */ } }
+      toast('Preferência salva.');
+    });
+    $('#pfSignOut').addEventListener('click', async () => { await Auth.signOut(); profile = null; renderAccount(); toast('Você saiu da conta. As análises continuam neste navegador.'); });
+    $('#pfPassForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = $('#pfPass').value, m = $('#pfPassMsg'); m.hidden = false;
+      if (v.length < 10) { m.textContent = 'Use pelo menos 10 caracteres.'; m.style.color = 'var(--error)'; return; }
+      try { await Auth.changePassword($('#pfPassOld').value, v); $('#pfPass').value = ''; $('#pfPassOld').value = ''; m.textContent = 'Senha trocada.'; m.style.color = 'var(--lumen-ink)'; }
+      catch (err) { m.textContent = err.message; m.style.color = 'var(--error)'; }
+    });
+    $('#pfClear').addEventListener('click', () => { $('#pfClearN').textContent = fmtInt(recents.list().length); $('#pfConfirm').hidden = false; });
+    $('#pfClearNo').addEventListener('click', () => { $('#pfConfirm').hidden = true; });
+    $('#pfClearYes').addEventListener('click', async () => {
+      const ids = recents.list().map((r) => r.id);
+      for (const id of ids) await db.del(id).catch(() => {});
+      recents.save([]); renderRecents(); state.doc = null; $('#pfConfirm').hidden = true; renderProfile();
+      toast('Análises apagadas deste navegador.');
+    });
+    if (Auth) Auth.onChange(() => loadProfile());
+  }
+
   // ---------- início ----------
-  bind(); renderKinds(); renderRecents(); setTool('inspect');
+  bind(); bindProfile(); loadProfile(); renderKinds(); renderRecents(); setTool('inspect');
   const params = new URLSearchParams(location.search);
   const amostra = params.get('amostra');
   const sampleKind = { placa: 'colonias', colonias: 'colonias', celulas: 'celulas', sementes: 'sementes', ipvl: 'ipvl' }[amostra];
   if (sampleKind) { history.replaceState(null, '', location.pathname + '#analise'); setKind(sampleKind); openSample(sampleKind); }
   else {
     const v = location.hash.slice(1);
-    go(['inicio', 'aovivo'].includes(v) ? v : 'inicio');
+    go(['inicio', 'aovivo', 'perfil'].includes(v) ? v : 'inicio');
     if (v === 'analise') {
       const last = recents.list()[0];
       if (last) openFromRecent(last.id); else go('analise');

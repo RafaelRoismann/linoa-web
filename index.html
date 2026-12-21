@@ -27,6 +27,8 @@
   .nav__bar { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 10px 0 20px; border-radius: var(--radius-full); }
   .nav__links { display: flex; gap: 4px; margin-left: auto; }
   .nav__links a { text-decoration: none; font-size: 14px; color: var(--graphite); padding: 8px 14px; border-radius: var(--radius-full); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .nav__login { text-decoration: none; font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: 999px; }
+  .nav__login:hover { background: rgba(255,255,255,.7); }
   .nav__links a:hover { color: var(--ink); background: rgba(255,255,255,.7); }
 
   /* Herói */
@@ -150,6 +152,7 @@
       <a href="#privacidade">Privacidade</a>
       <a href="#mac">Para Mac</a>
     </nav>
+    <a class="nav__login" href="entrar/">Entrar</a>
     <a class="btn btn--dark btn--sm" href="app/">Abrir a Linoa</a>
   </div>
 </header>

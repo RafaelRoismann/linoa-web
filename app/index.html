@@ -36,6 +36,8 @@
   <symbol id="i-ipvl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 2.4"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="14.5" cy="9" r=".9" fill="currentColor"/><circle cx="13" cy="14.5" r=".9" fill="currentColor"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2.5h6L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M10 16l-4-4 4-4M6 12h10"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5"/></symbol>
 </svg>
 
@@ -46,11 +48,16 @@
       <button class="nav-item" data-view="inicio"><svg class="i"><use href="#i-home"/></svg><span>Início</span></button>
       <button class="nav-item" data-view="analise"><svg class="i"><use href="#i-scan"/></svg><span>Análise</span></button>
       <button class="nav-item" data-view="aovivo"><svg class="i"><use href="#i-aperture"/></svg><span>Ao vivo</span></button>
+      <button class="nav-item nav-item--perfil" data-view="perfil"><svg class="i"><use href="#i-user"/></svg><span>Perfil</span></button>
     </nav>
     <div class="side__recent">
       <div class="mono-label" style="padding:0 12px 8px">Recentes</div>
       <ul id="sideRecents" class="side__list"></ul>
     </div>
+    <button class="side__account" id="sideAccount" data-go="perfil">
+      <span class="avatar" id="sideAvatar"><svg class="i"><use href="#i-user"/></svg></span>
+      <span class="side__acc-t"><strong id="sideName">Modo local</strong><span id="sideSub">Entrar na sua conta</span></span>
+    </button>
     <div class="side__privacy">
       <span class="lock"><svg class="i"><use href="#i-lock"/></svg></span>
       <div><strong>Processado neste computador.</strong><br>Nada sai do laboratório.</div>
@@ -194,11 +201,73 @@
         </div>
       </div>
     </section>
+
+    <!-- PERFIL -->
+    <section class="view view--perfil" data-view="perfil" aria-labelledby="t-perfil">
+      <div class="mono-label">Conta</div>
+      <h1 id="t-perfil" class="pf-title">Perfil</h1>
+
+      <div class="pf-grid">
+        <article class="glass pf-card pf-id">
+          <span class="avatar avatar--lg" id="pfAvatar"><svg class="i"><use href="#i-user"/></svg></span>
+          <div style="min-width:0">
+            <div class="pf-name" id="pfName">Modo local</div>
+            <div class="pf-email mono" id="pfEmail">Sem conta conectada</div>
+          </div>
+          <div class="pf-actions">
+            <a class="btn btn--primary btn--sm" id="pfSignIn" href="../entrar/?next=/app/%23perfil">Entrar</a>
+            <button class="btn btn--sm" id="pfSignOut" hidden><svg class="i"><use href="#i-logout"/></svg>Sair</button>
+          </div>
+        </article>
+
+        <article class="glass pf-card" id="pfAccount" hidden>
+          <h2>Laboratório</h2>
+          <dl class="stats">
+            <div><dt>Laboratório</dt><dd id="pfLab">—</dd></div>
+            <div><dt>Papel</dt><dd id="pfRole">—</dd></div>
+          </dl>
+          <p class="hint">Nome, laboratório e papel são definidos pelo administrador no app Linoa para Mac.</p>
+        </article>
+
+        <article class="glass pf-card" id="pfLocal">
+          <h2>Modo local</h2>
+          <p class="pf-p">Você pode usar tudo sem conta. As análises ficam guardadas só neste navegador. Com uma conta do seu laboratório, você entra com e-mail e senha em qualquer computador.</p>
+        </article>
+
+        <article class="glass pf-card">
+          <h2>Preferências</h2>
+          <label class="field"><span>Tipo de análise padrão</span><select id="pfKind"></select></label>
+          <p class="hint" id="pfPrefMsg" style="border:0;padding:0;margin-top:10px">Usado ao abrir a Linoa e na câmera ao vivo.</p>
+        </article>
+
+        <article class="glass pf-card" id="pfSecurity" hidden>
+          <h2>Senha</h2>
+          <form id="pfPassForm" class="pf-form" novalidate>
+            <label class="field"><span>Senha atual</span><input type="password" id="pfPassOld" autocomplete="current-password"></label>
+            <label class="field"><span>Nova senha</span><input type="password" id="pfPass" autocomplete="new-password" minlength="10" placeholder="Pelo menos 10 caracteres"></label>
+            <button class="btn btn--sm" type="submit">Trocar senha</button>
+          </form>
+          <p class="hint" id="pfPassMsg" style="border:0;padding:0" hidden></p>
+        </article>
+
+        <article class="glass pf-card">
+          <h2>Dados neste navegador</h2>
+          <p class="pf-p" id="pfData">Nenhuma análise guardada.</p>
+          <button class="btn btn--sm pf-danger" id="pfClear"><svg class="i"><use href="#i-trash"/></svg>Apagar análises deste navegador</button>
+          <div class="pf-confirm" id="pfConfirm" hidden>
+            <span>Apagar <strong id="pfClearN">0</strong> análises deste navegador? Não dá para desfazer.</span>
+            <div><button class="btn btn--sm" id="pfClearNo">Cancelar</button><button class="btn btn--sm btn--dark" id="pfClearYes">Apagar</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 </div>
 
 <div class="toast glass glass--milk" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="../assets/config.js"></script>
+<script src="../assets/auth.js"></script>
 <script src="../assets/detector.js"></script>
 <script src="../assets/app.js"></script>
 </body>

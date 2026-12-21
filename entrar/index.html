@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar · Linoa</title>
+<meta name="description" content="Entre na Linoa para continuar seus experimentos.">
+<meta name="theme-color" content="#F5F6F4">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/linoa.css">
+<style>
+  html, body { height: 100%; }
+  body { display: grid; grid-template-columns: minmax(360px, 460px) 1fr; padding: 16px; gap: 16px; min-height: 100vh; min-height: 100dvh; }
+  .bg { position: fixed; inset: 0; z-index: -1; background: url("../assets/img/silhueta.jpg") 72% 35% / cover no-repeat, var(--mist); }
+  .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(245,246,244,.55), rgba(245,246,244,0) 55%), radial-gradient(40% 50% at 92% 8%, rgba(214,229,238,.7), transparent 70%); }
+
+  .panel { border-radius: 36px; padding: 44px 40px 28px; display: flex; flex-direction: column; min-height: calc(100dvh - 32px); }
+  .panel .logo { font-size: 21px; }
+  .content { margin: auto 0; padding: 40px 0; }
+  h1 { font-weight: 300; font-size: 44px; letter-spacing: -.04em; line-height: 1.02; margin: 0 0 10px; }
+  .sub { color: var(--graphite); margin: 0 0 28px; font-size: 15.5px; }
+  .notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: rgba(242,201,76,.16); box-shadow: inset 0 0 0 1px rgba(242,201,76,.45); font-size: 13.5px; margin: 0 0 20px; }
+  .notice .dot { margin-top: 6px; }
+  form { display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; font-size: 13.5px; font-weight: 500; }
+  .input { position: relative; }
+  input[type=email], input[type=password], input[type=text] {
+    width: 100%; height: 46px; padding: 0 14px; border-radius: 14px; border: 0; font-size: 15px;
+    background: rgba(255,255,255,.82); box-shadow: inset 0 0 0 1px var(--hairline), 0 1px 2px rgba(28,36,32,.04);
+    transition: box-shadow var(--dur) var(--ease);
+  }
+  input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--lumen), 0 0 0 4px rgba(46,143,111,.12); }
+  input[aria-invalid=true] { box-shadow: inset 0 0 0 1.5px var(--error); }
+  .eye { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; border-radius: 10px; border: 0; background: transparent; display: grid; place-items: center; color: var(--graphite); cursor: pointer; }
+  .eye:hover { background: rgba(28,36,32,.05); }
+  .eye .i { width: 18px; height: 18px; }
+  .err { color: var(--error); font-size: 12.5px; font-weight: 400; min-height: 0; }
+  .row { display: flex; justify-content: flex-end; margin-top: -4px; }
+  .link { border: 0; background: none; padding: 0; color: var(--lumen-ink); font-weight: 500; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .btn { width: 100%; --h: 48px; }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--graphite); font-size: 12px; margin: 4px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--hairline); }
+  .msg { font-size: 13.5px; padding: 10px 14px; border-radius: 14px; }
+  .msg.ok { background: rgba(46,143,111,.1); color: var(--lumen-ink); }
+  .msg.bad { background: rgba(196,22,42,.07); color: var(--error); }
+  .foot { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--graphite); }
+  .foot .lock { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(46,143,111,.12); color: var(--lumen-ink); flex: none; }
+  .foot .lock .i { width: 15px; height: 15px; }
+  .foot .mono { margin-left: auto; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: r .8s linear infinite; }
+  @keyframes r { to { transform: rotate(1turn); } }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; padding: 10px; }
+    .panel { padding: 32px 24px 22px; min-height: calc(100dvh - 20px); }
+    h1 { font-size: 36px; }
+    .bg { background-position: 60% 30%; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="#2E8F6F"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+</svg>
+
+<main class="panel glass">
+  <a class="logo" href="../"><svg class="mark" style="color:var(--ink)"><use href="#mark"/></svg>linoa</a>
+
+  <div class="content">
+    <!-- Entrar -->
+    <section id="vLogin">
+      <h1>Veja o que importa.</h1>
+      <p class="sub">Entre para continuar seus experimentos.</p>
+      <div class="notice" id="notice" hidden><span class="dot dot--amber"></span><span>As contas da Linoa ainda estão sendo ativadas. Por enquanto, use o modo local: tudo funciona, e as análises ficam neste navegador.</span></div>
+      <form id="fLogin" novalidate>
+        <label>E-mail
+          <input type="email" id="email" autocomplete="username" placeholder="voce@laboratorio.br" required>
+          <span class="err" id="emailErr"></span>
+        </label>
+        <label>Senha
+          <span class="input"><input type="password" id="pass" autocomplete="current-password" placeholder="Sua senha" required><button type="button" class="eye" id="eye" aria-label="Mostrar senha"><svg class="i"><use href="#i-eye"/></svg></button></span>
+          <span class="err" id="passErr"></span>
+        </label>
+        <div class="row"><button type="button" class="link" id="toForgot">Esqueci a senha</button></div>
+        <div class="msg bad" id="loginMsg" role="alert" hidden></div>
+        <button class="btn btn--primary" id="submit" type="submit">Entrar</button>
+        <div class="or">ou</div>
+        <a class="btn" href="../app/" id="local">Continuar sem conta (modo local)</a>
+      </form>
+    </section>
+
+    <!-- Esqueci a senha -->
+    <section id="vForgot" hidden>
+      <h1>Esqueceu a senha?</h1>
+      <p class="sub">As contas da Linoa ficam no computador do seu laboratório. Peça ao administrador para redefinir sua senha no app Linoa do Mac. Ele cria uma senha provisória e você troca no seu Perfil.</p>
+      <button type="button" class="btn btn--primary" id="backLogin">Voltar para entrar</button>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span class="lock"><svg class="i"><use href="#i-lock"/></svg></span>
+    <span>As imagens são processadas no seu computador e não saem do laboratório.</span>
+    <span class="mono">web</span>
+  </div>
+</main>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/auth.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const A = window.LinoaAuth;
+  const next = new URLSearchParams(location.search).get('next');
+  const dest = next && /^\/(?!\/)/.test(next) ? next : '../app/';
+  const validEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+  const show = (id) => ['vLogin', 'vForgot'].forEach((v) => { $('#' + v).hidden = v !== id; });
+  const setErr = (input, el, text) => { el.textContent = text || ''; input.setAttribute('aria-invalid', text ? 'true' : 'false'); };
+
+  if (!A.enabled) $('#notice').hidden = false;
+  if (A.session()) location.replace(dest);
+
+  const last = localStorage.getItem('linoa.lastEmail'); if (last) $('#email').value = last;
+
+  $('#eye').addEventListener('click', () => {
+    const p = $('#pass'), on = p.type === 'password';
+    p.type = on ? 'text' : 'password';
+    $('#eye').setAttribute('aria-label', on ? 'Ocultar senha' : 'Mostrar senha');
+    $('#eye use').setAttribute('href', on ? '#i-eye-off' : '#i-eye');
+  });
+
+  $('#fLogin').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('#email').value.trim(), pass = $('#pass').value;
+    setErr($('#email'), $('#emailErr'), validEmail(email) ? '' : 'Confira o e-mail.');
+    setErr($('#pass'), $('#passErr'), pass ? '' : 'Digite a senha.');
+    $('#loginMsg').hidden = true;
+    if (!validEmail(email) || !pass) return;
+    if (!A.enabled) { const n = $('#notice'); n.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
+    const b = $('#submit'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Entrando…';
+    try {
+      await A.signIn(email, pass);
+      localStorage.setItem('linoa.lastEmail', email);
+      location.href = dest;
+    } catch (err) {
+      $('#loginMsg').textContent = err.message; $('#loginMsg').hidden = false;
+      if (err.code === 'invalid') { $('#pass').value = ''; $('#pass').focus(); }
+    } finally { b.disabled = false; b.textContent = 'Entrar'; }
+  });
+
+  $('#toForgot').addEventListener('click', () => show('vForgot'));
+  $('#backLogin').addEventListener('click', () => show('vLogin'));
+})();
+</script>
+</body>
+</html>
