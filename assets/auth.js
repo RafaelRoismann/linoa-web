@@ -11,6 +11,11 @@
   const listeners = new Set();
   const enabled = !!(cfg && cfg.url);
   const base = enabled ? cfg.url.replace(/\/+$/, '') + '/api/v1' : '';
+  // Entrar com Google / Apple: só aparece quando o ID do cliente estiver em config.js.
+  const providers = {
+    google: enabled && cfg.google && cfg.google.clientId ? cfg.google.clientId : null,
+    apple: enabled && cfg.apple && cfg.apple.clientId ? cfg.apple.clientId : null,
+  };
 
   function readSession() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } }
   function writeSession(s) { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); listeners.forEach((f) => f(s)); }
@@ -23,6 +28,10 @@
     expired: 'Sua sessão expirou. Entre de novo.',
     recover: 'Peça ao administrador do laboratório para redefinir sua senha no app Linoa do Mac.',
     limited: 'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.',
+    not_registered: 'Este e-mail ainda não tem acesso à Linoa. Peça ao administrador do laboratório para cadastrar você no app do Mac.',
+    pending: 'Pedido de acesso enviado. Assim que o administrador aprovar no app do Mac, você consegue entrar.',
+    provider: 'Não foi possível confirmar sua conta. Tente de novo ou entre com e-mail e senha.',
+    cancelled: '',
   };
 
   async function call(path, { method = 'GET', body, auth = true } = {}) {
@@ -67,6 +76,15 @@
       writeSession({ token: r.token, expires_at: r.expires_at, user: r.user });
       return r;
     },
+    providers,
+    /** Login com Google ou Apple: o servidor do Mac confere o token da conta e devolve uma sessão Linoa. */
+    async signInWith(provider, payload) {
+      if (!providers[provider]) throw Object.assign(new Error(messages.disabled), { code: 'disabled' });
+      const r = await call('/login/' + provider, { method: 'POST', body: payload, auth: false });
+      writeSession({ token: r.token, expires_at: r.expires_at, user: r.user, via: provider });
+      return r;
+    },
+    nonce() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); },
     async signOut() {
       const s = readSession();
       if (enabled && s) { try { await call('/logout', { method: 'POST' }); } catch { /* já expirada ou servidor fora */ } }

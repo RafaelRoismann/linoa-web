@@ -17,7 +17,8 @@ As imagens nunca passam por este servidor: a análise continua 100% no navegador
   guardar nem registrar a senha em texto. Mínimo de 10 caracteres.
 - Limite de tentativas: 5 logins por minuto por IP + e-mail → 429 `{"error":"limited"}`.
 - Erros: `{"error": "<codigo>", "message": "<texto em pt-BR opcional>"}`.
-  Códigos usados pelo site: `invalid`, `inactive`, `expired`, `limited`, `wrong_current`, `weak`.
+  Códigos usados pelo site: `invalid`, `inactive`, `expired`, `limited`, `wrong_current`, `weak`,
+  `not_registered`, `pending`, `provider`.
 - Servidor só escuta em `127.0.0.1`; o túnel é a única porta de entrada.
 
 ## Endpoints
@@ -26,12 +27,36 @@ As imagens nunca passam por este servidor: a análise continua 100% no navegador
 |---|---|---|---|
 | GET | `/health` | | `200 {"ok":true,"versao":"0.2"}` |
 | POST | `/login` | `{"email","password"}` | `200 {"token","expires_at":"ISO-8601","user":{"id","email"}}` · `401 invalid` · `403 inactive` · `429 limited` |
+| POST | `/login/google` | `{"credential","nonce"}` | igual a `/login` · `401 provider` · `403 not_registered` · `403 inactive` |
+| POST | `/login/apple` | `{"id_token","nonce","nome"?}` | igual a `/login` · `401 provider` · `403 not_registered` · `403 inactive` |
 | POST | `/logout` | | `204` (invalida o token) |
 | GET | `/me` | | `200 {"id","email","nome","laboratorio","papel","ativo","tipo_padrao"}` · `401 expired` |
 | PATCH | `/me` | `{"tipo_padrao"}` | `204`. Só preferências; nome, laboratório e papel são do admin. |
 | POST | `/me/password` | `{"atual","nova"}` | `204` · `400 wrong_current` · `400 weak` |
 
 `papel`: `admin` · `pesquisador` · `leitura`. `tipo_padrao`: `colonias` · `celulas` · `sementes` · `ipvl`.
+
+## Entrar com Google e Apple
+
+O site recebe do Google ou da Apple um ID token (JWT assinado) e o envia ao servidor. O servidor:
+
+1. Valida a assinatura RS256 com as chaves públicas do provedor (guardar em cache pelo `Cache-Control`):
+   Google `https://www.googleapis.com/oauth2/v3/certs`, Apple `https://appleid.apple.com/auth/keys`.
+2. Confere `iss` (Google: `accounts.google.com` ou `https://accounts.google.com`; Apple:
+   `https://appleid.apple.com`), `aud` igual ao ID de cliente configurado (o mesmo de `assets/config.js`),
+   `exp` no futuro, `nonce` igual ao enviado e, no Google, `email_verified == true`.
+3. Procura a conta pelo `sub` do provedor já vinculado; se não houver, pelo e-mail (sem diferenciar
+   maiúsculas). Na primeira vez, grava o vínculo (`provedor`, `sub`) na conta.
+4. Regra de acesso (padrão): só entra quem já foi cadastrado no app do Mac → senão `403 not_registered`.
+   Conta desativada → `403 inactive`. Token inválido → `401 provider`.
+5. Devolve uma sessão Linoa igual à de `/login`.
+
+Na Apple, a pessoa pode esconder o e-mail (endereço `@privaterelay.appleid.com`). Esse endereço não
+bate com o cadastro; o admin pode vinculá-lo à conta no app do Mac ou pedir para a pessoa compartilhar
+o e-mail real. A Apple só envia o nome no primeiro login (`nome` no corpo, opcional).
+
+Configuração no app do Mac (tela Contas): ID de cliente do Google e Services ID da Apple, os mesmos
+de `assets/config.js`. O login com senha continua funcionando.
 
 ## Administração (só no app do Mac, sem API pública)
 
@@ -41,5 +66,6 @@ ver último acesso. Banco: SQLite em `~/Library/Application Support/Linoa/contas
 
 ## Túnel
 
-O app inicia o servidor na porta 8787 (`127.0.0.1`). O túnel HTTPS (por exemplo Tailscale Funnel
+O app inicia o servidor na porta 8790 (`127.0.0.1`; a 8787 é usada por outro serviço). O túnel HTTPS (por exemplo Tailscale Funnel
 ou Cloudflare Tunnel) publica essa porta; a URL pública vai em `assets/config.js`.
+Hoje: Tailscale Funnel em `https://mac-mini-de-rafael.tail5c27cb.ts.net`.

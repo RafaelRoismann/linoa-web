@@ -51,6 +51,12 @@
   .foot .mono { margin-left: auto; }
   .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: r .8s linear infinite; }
   @keyframes r { to { transform: rotate(1turn); } }
+  .social { display: grid; gap: 10px; margin: 0 0 6px; }
+  .gbtn { min-height: 44px; display: flex; justify-content: center; }
+  .gbtn > div { width: 100%; display: flex; justify-content: center; }
+  .btn--apple { color: #fff; background: #000; box-shadow: 0 8px 22px rgba(0,0,0,.18); font-weight: 500; }
+  .btn--apple:hover { background: #111; box-shadow: 0 12px 28px rgba(0,0,0,.22); }
+  .btn--apple svg { width: 17px; height: 17px; margin-top: -2px; }
   [hidden] { display: none !important; }
 
   @media (max-width: 760px) {
@@ -65,6 +71,7 @@
 <div class="bg" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mark" viewBox="0 0 24 24"><path d="M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="#2E8F6F"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.37 12.62c-.02-2.4 1.96-3.55 2.05-3.6-1.12-1.63-2.86-1.86-3.47-1.88-1.48-.15-2.89.87-3.64.87-.75 0-1.9-.85-3.13-.83-1.61.02-3.09.94-3.92 2.38-1.67 2.9-.43 7.2 1.2 9.55.8 1.15 1.75 2.44 2.99 2.4 1.2-.05 1.65-.78 3.1-.78 1.45 0 1.86.78 3.13.75 1.29-.02 2.11-1.17 2.9-2.33.91-1.34 1.29-2.63 1.31-2.7-.03-.01-2.51-.96-2.52-3.83zM13.98 5.58c.66-.8 1.11-1.92.99-3.03-.95.04-2.11.64-2.79 1.43-.61.71-1.15 1.84-1 2.93 1.06.08 2.14-.54 2.8-1.33z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.6A9.6 9.6 0 0 1 12 5.5C18 5.5 21.5 12 21.5 12a17 17 0 0 1-3 3.8M6.6 6.6A17 17 0 0 0 2.5 12S6 18.5 12 18.5a9.4 9.4 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
@@ -79,6 +86,12 @@
       <h1>Veja o que importa.</h1>
       <p class="sub">Entre para continuar seus experimentos.</p>
       <div class="notice" id="notice" hidden><span class="dot dot--amber"></span><span>As contas da Linoa ainda estão sendo ativadas. Por enquanto, use o modo local: tudo funciona, e as análises ficam neste navegador.</span></div>
+      <div class="social" id="social" hidden>
+        <div class="gbtn" id="gBtn" hidden></div>
+        <button type="button" class="btn btn--apple" id="appleBtn" hidden><svg><use href="#i-apple"/></svg>Continuar com Apple</button>
+        <div class="msg bad" id="socialMsg" role="alert" hidden></div>
+        <div class="or">ou com e-mail</div>
+      </div>
       <form id="fLogin" novalidate>
         <label>E-mail
           <input type="email" id="email" autocomplete="username" placeholder="voce@laboratorio.br" required>
@@ -156,6 +169,46 @@
 
   $('#toForgot').addEventListener('click', () => show('vForgot'));
   $('#backLogin').addEventListener('click', () => show('vLogin'));
+
+  // Google e Apple: aparecem só quando configurados em assets/config.js.
+  const P = A.providers || {};
+  const load = (src) => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = fail; document.head.appendChild(s); });
+  const socialErr = (err) => { if (!err || !err.message) return; $('#socialMsg').textContent = err.message; $('#socialMsg').hidden = false; };
+  const finish = async (provider, payload) => {
+    $('#socialMsg').hidden = true;
+    try { const r = await A.signInWith(provider, payload); if (r.user && r.user.email) localStorage.setItem('linoa.lastEmail', r.user.email); location.href = dest; }
+    catch (err) { socialErr(err); }
+  };
+  if (P.google || P.apple) $('#social').hidden = false;
+
+  if (P.google) {
+    const nonce = A.nonce();
+    load('https://accounts.google.com/gsi/client').then(() => {
+      google.accounts.id.initialize({ client_id: P.google, nonce, ux_mode: 'popup', auto_select: false, context: 'signin', itp_support: true,
+        callback: (r) => finish('google', { credential: r.credential, nonce }) });
+      const el = $('#gBtn'); el.hidden = false;
+      google.accounts.id.renderButton(el, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', locale: 'pt-BR', width: Math.min(400, Math.round(el.getBoundingClientRect().width) || 360) });
+    }).catch(() => socialErr({ message: 'Não foi possível carregar o login do Google. Confira a conexão.' }));
+  }
+
+  if (P.apple) {
+    const b = $('#appleBtn'); b.hidden = false;
+    let ready = load('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/pt_BR/appleid.auth.js');
+    b.addEventListener('click', async () => {
+      $('#socialMsg').hidden = true;
+      try {
+        await ready;
+        const nonce = A.nonce();
+        AppleID.auth.init({ clientId: P.apple, scope: 'name email', redirectURI: location.origin + location.pathname, state: A.nonce(), nonce, usePopup: true });
+        const r = await AppleID.auth.signIn();
+        const n = r.user && r.user.name ? [r.user.name.firstName, r.user.name.lastName].filter(Boolean).join(' ') : undefined;
+        await finish('apple', { id_token: r.authorization.id_token, nonce, nome: n });
+      } catch (err) {
+        if (err && err.error === 'popup_closed_by_user') return;
+        socialErr(err && err.message ? err : { message: A.messages.provider });
+      }
+    });
+  }
 })();
 </script>
 </body>
