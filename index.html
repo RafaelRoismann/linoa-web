@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linoa · Visão computacional local para laboratório</title>
+<meta name="description" content="Conte e meça colônias, células e sementes direto no seu computador. Sem nuvem, sem upload: a imagem nunca sai do laboratório.">
+<meta name="theme-color" content="#F5F6F4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="canonical" href="https://linoa.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Linoa · Veja o que importa.">
+<meta property="og:description" content="Visão computacional de laboratório, rodando na sua máquina.">
+<meta property="og:url" content="https://linoa.com.br/">
+<meta property="og:image" content="https://linoa.com.br/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/Geist-Light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/linoa.css">
+<style>
+  .wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+  /* Navegação */
+  .nav { position: sticky; top: 14px; z-index: 20; margin-top: 14px; }
+  .nav__bar { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 10px 0 20px; border-radius: var(--radius-full); }
+  .nav__links { display: flex; gap: 4px; margin-left: auto; }
+  .nav__links a { text-decoration: none; font-size: 14px; color: var(--graphite); padding: 8px 14px; border-radius: var(--radius-full); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .nav__links a:hover { color: var(--ink); background: rgba(255,255,255,.7); }
+
+  /* Herói */
+  .hero { display: grid; grid-template-columns: 1.02fr 1fr; gap: 56px; align-items: center; padding: 88px 0 72px; }
+  .hero h1 { font-weight: 300; font-size: clamp(48px, 7.2vw, 92px); line-height: .98; letter-spacing: -.045em; margin: 18px 0 22px; }
+  .hero p.lead { font-size: 19px; line-height: 1.55; color: var(--graphite); max-width: 30ch; margin: 0 0 32px; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hero__note { display: flex; align-items: center; gap: 10px; margin-top: 28px; font-size: 13.5px; color: var(--graphite); }
+  .lock { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(46,143,111,.12); color: var(--lumen-ink); }
+  .lock .i { width: 15px; height: 15px; }
+
+  .demo { padding: 14px; border-radius: 40px; }
+  .demo__stage { position: relative; border-radius: 28px; overflow: hidden; background: #111715; aspect-ratio: 1; }
+  .demo__stage img { width: 100%; height: 100%; object-fit: cover; }
+  .demo__stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .demo__stage svg path { fill: none; stroke: var(--lumen-on-image); stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 420ms var(--ease); }
+  .demo__stage svg path.on { opacity: 1; }
+  .demo__stage svg path.rev { stroke: var(--amber); }
+  .demo__result { background: rgba(250,251,250,.88) !important; position: absolute; left: 22px; bottom: 22px; padding: 16px 22px 16px 20px; border-radius: 26px; min-width: 210px; }
+  .demo__count { font-weight: 200; font-size: 64px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .demo__unit { font-size: 14px; color: var(--graphite); margin-top: 4px; }
+  .demo__meta { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .demo__scan { position: absolute; left: 0; right: 0; height: 30%; top: -30%; background: linear-gradient(180deg, transparent, rgba(111,224,181,.20), transparent); pointer-events: none; }
+  .demo__scan.run { animation: scan 1.4s var(--ease) infinite; }
+  @keyframes scan { to { top: 100%; } }
+  .demo__caption { display: flex; justify-content: space-between; padding: 14px 8px 4px; font-size: 13px; color: var(--graphite); }
+
+  /* Seções */
+  section { padding: 96px 0; }
+  .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 40px; }
+  .sec-head h2 { font-weight: 300; font-size: clamp(34px, 4.6vw, 56px); letter-spacing: -.035em; line-height: 1.04; margin: 12px 0 0; max-width: 16ch; }
+  .sec-head p { color: var(--graphite); max-width: 38ch; margin: 0; font-size: 16.5px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .step { padding: 30px; border-radius: 32px; min-height: 250px; display: flex; flex-direction: column; }
+  .step__n { font-family: var(--mono); font-size: 12px; color: var(--lumen-ink); letter-spacing: .12em; }
+  .step__ic { width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; margin: 22px 0 auto; background: linear-gradient(160deg, #fff, rgba(223,230,226,.8)); box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(28,36,32,.07); }
+  .step h3 { font-weight: 500; font-size: 20px; letter-spacing: -.01em; margin: 28px 0 6px; }
+  .step p { margin: 0; color: var(--graphite); font-size: 15px; }
+
+  .uses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .use { border-radius: 30px; overflow: hidden; padding: 10px; }
+  .use__img { aspect-ratio: 4/3.3; border-radius: 22px; overflow: hidden; background: var(--mist); position: relative; }
+  .use__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
+  .use:hover .use__img img { transform: scale(1.04); }
+  .use__img--ipvl { background: radial-gradient(60% 60% at 40% 40%, #f3ece0, #d9cdb8); }
+  .use__img--ipvl i { position: absolute; border-radius: 50%; background: #5b4a3a; opacity: .75; }
+  .use__body { padding: 16px 12px 12px; }
+  .use h3 { font-size: 17px; font-weight: 500; margin: 0 0 4px; }
+  .use p { margin: 0; color: var(--graphite); font-size: 14px; }
+
+  .privacy { position: relative; border-radius: 44px; overflow: hidden; min-height: 520px; display: grid; align-items: end; color: #fff; isolation: isolate; }
+  .privacy__bg { position: absolute; inset: 0; z-index: -1; background: url("assets/img/silhueta.jpg") 70% 30% / cover; filter: saturate(.9); }
+  .privacy__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28,36,32,.78), rgba(47,84,70,.35) 60%, rgba(214,229,238,.05)); }
+  .privacy__in { padding: 56px; max-width: 680px; }
+  .privacy h2 { font-weight: 300; font-size: clamp(36px, 5vw, 64px); line-height: 1.02; letter-spacing: -.04em; margin: 14px 0 18px; }
+  .privacy p { color: rgba(255,255,255,.82); font-size: 17px; margin: 0; max-width: 44ch; }
+  .privacy .mono-label { color: rgba(255,255,255,.7); }
+  .privacy__facts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .privacy__facts span { padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); font-size: 13.5px; }
+
+  .mac { display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; align-items: center; }
+  .mac h2 { font-weight: 300; font-size: clamp(34px, 4.4vw, 54px); letter-spacing: -.035em; line-height: 1.04; margin: 12px 0 16px; }
+  .mac p { color: var(--graphite); font-size: 16.5px; margin: 0 0 24px; max-width: 40ch; }
+  .mac ul { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 10px; }
+  .mac li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  .mac__shot { border-radius: 22px; overflow: hidden; padding: 8px; }
+  .mac__shot img { border-radius: 16px; width: 100%; height: auto; }
+
+  .cta { text-align: center; padding: 120px 0 110px; }
+  .cta h2 { font-weight: 300; font-size: clamp(40px, 6vw, 76px); letter-spacing: -.045em; line-height: 1; margin: 18px 0 30px; }
+
+  footer { border-top: 1px solid var(--hairline); padding: 28px 0 40px; color: var(--graphite); font-size: 13.5px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 980px) {
+    .hero { grid-template-columns: 1fr; padding-top: 56px; gap: 40px; }
+    .steps { grid-template-columns: 1fr; }
+    .step { min-height: 0; }
+    .uses { grid-template-columns: repeat(2, 1fr); }
+    .mac { grid-template-columns: 1fr; }
+    .sec-head { flex-direction: column; align-items: start; }
+  }
+  @media (max-width: 680px) {
+    .wrap { width: min(100% - 28px, 1180px); }
+    .nav__links { display: none; }
+    .nav__bar .btn { margin-left: auto; }
+    section { padding: 64px 0; }
+    .uses { grid-template-columns: 1fr; }
+    .privacy__in { padding: 32px 26px; }
+    .privacy { min-height: 460px; border-radius: 32px; }
+    .demo__result { left: 12px; bottom: 12px; min-width: 0; padding: 12px 16px; }
+    .demo__count { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="atmosphere" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="#2E8F6F"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="nav wrap">
+  <div class="nav__bar glass">
+    <a class="logo" href="./" aria-label="Linoa, início"><svg class="mark" style="color:var(--ink)"><use href="#mark"/></svg>linoa</a>
+    <nav class="nav__links" aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#aplicacoes">Aplicações</a>
+      <a href="#privacidade">Privacidade</a>
+      <a href="#mac">Para Mac</a>
+    </nav>
+    <a class="btn btn--dark btn--sm" href="app/">Abrir a Linoa</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <div class="mono-label">Linoa · visão computacional local</div>
+      <h1>Veja o que<br>importa.</h1>
+      <p class="lead">Conte e meça colônias, células e sementes direto no seu computador. Sem nuvem, sem upload: a imagem nunca sai do laboratório.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="app/" style="--h:50px;padding:0 26px;font-size:15.5px">Analisar uma imagem <svg class="i"><use href="#i-arrow"/></svg></a>
+        <a class="btn" href="#como-funciona" style="--h:50px">Como funciona</a>
+      </div>
+      <div class="hero__note"><span class="lock"><svg class="i"><use href="#i-lock"/></svg></span>Roda no seu navegador. Nada é enviado para servidores.</div>
+    </div>
+
+    <figure class="demo glass" style="margin:0" aria-label="Demonstração: contagem de colônias numa placa de Petri">
+      <div class="demo__stage">
+        <img id="demoImg" src="assets/img/placa.jpg" alt="Placa de Petri com colônias bacterianas claras sobre ágar" width="1400" height="1400" fetchpriority="high">
+        <svg id="demoSvg" viewBox="0 0 1400 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div class="demo__scan" id="demoScan"></div>
+        <div class="demo__result glass glass--milk" aria-live="polite">
+          <div class="mono-label" style="color:var(--lumen-ink)">Resultado</div>
+          <div class="demo__count" id="demoCount">—</div>
+          <div class="demo__unit">colônias na imagem</div>
+        </div>
+      </div>
+      <figcaption class="demo__caption"><span>Placa de Petri · ágar nutriente</span><span class="mono" id="demoTime">contando…</span></figcaption>
+    </figure>
+  </div>
+
+  <section id="como-funciona" class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="mono-label">Como funciona</div><h2>Da imagem ao número, em segundos.</h2></div>
+      <p>A Linoa encontra cada objeto, mede e marca o que precisa de revisão. Você confere, ajusta e exporta.</p>
+    </div>
+    <div class="steps">
+      <article class="step glass reveal"><div class="step__n">01</div><div class="step__ic"><svg class="i"><use href="#i-upload"/></svg></div><h3>Arraste a imagem</h3><p>PNG ou JPG da câmera, do scanner ou do microscópio. No Mac, também TIFF.</p></article>
+      <article class="step glass reveal"><div class="step__n">02</div><div class="step__ic"><svg class="i"><use href="#i-scan"/></svg></div><h3>A Linoa encontra e mede</h3><p>Cada detecção tem confiança e diâmetro. As incertas ficam em âmbar para revisar.</p></article>
+      <article class="step glass reveal"><div class="step__n">03</div><div class="step__ic"><svg class="i"><use href="#i-table"/></svg></div><h3>Revise e exporte</h3><p>Adicione ou remova com um clique. Exporte CSV e a imagem anotada.</p></article>
+    </div>
+  </section>
+
+  <section id="aplicacoes" class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="mono-label">Aplicações</div><h2>Um olhar para cada bancada.</h2></div>
+      <p>Microbiologia, cultura celular, sementes e reprodução animal. Cada tipo de análise tem ajustes próprios.</p>
+    </div>
+    <div class="uses">
+      <a class="use glass reveal" href="app/?amostra=placa" style="text-decoration:none"><div class="use__img"><img src="assets/img/placa.jpg" alt="" loading="lazy"></div><div class="use__body"><h3>Colônias</h3><p>Contagem em placa de Petri, com histograma de diâmetros.</p></div></a>
+      <a class="use glass reveal" href="app/?amostra=celulas" style="text-decoration:none"><div class="use__img"><img src="assets/img/celulas.jpg" alt="" loading="lazy"></div><div class="use__body"><h3>Células</h3><p>Campos de microscopia, células coradas ou em contraste.</p></div></a>
+      <a class="use glass reveal" href="app/?amostra=sementes" style="text-decoration:none"><div class="use__img"><img src="assets/img/sementes.jpg" alt="" loading="lazy"></div><div class="use__body"><h3>Sementes</h3><p>Lotes sobre fundo claro, com tamanho de cada grão.</p></div></a>
+      <a class="use glass reveal" href="app/" style="text-decoration:none"><div class="use__img use__img--ipvl" aria-hidden="true" id="ipvlArt"></div><div class="use__body"><h3>Furos IPVL</h3><p>Furos na membrana perivitelina, com densidade por mm².</p></div></a>
+    </div>
+  </section>
+
+  <section id="privacidade" class="wrap">
+    <div class="privacy reveal">
+      <div class="privacy__bg" role="img" aria-label="Silhueta de pesquisadora ao microscópio, desfocada"></div>
+      <div class="privacy__in">
+        <div class="mono-label">Privacidade</div>
+        <h2>Contagem exata, sem nuvem.</h2>
+        <p>Tudo roda localmente. A análise acontece no seu navegador ou no seu Mac, e suas imagens não saem do laboratório.</p>
+        <div class="privacy__facts"><span>Sem upload</span><span>Sem conta obrigatória</span><span>Análises guardadas só no seu navegador</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mac" class="wrap">
+    <div class="mac">
+      <div class="reveal">
+        <div class="mono-label">Linoa para Mac</div>
+        <h2>O laboratório inteiro, no seu Mac.</h2>
+        <p>O app nativo para macOS adiciona câmera ao vivo do microscópio, experimentos e modelos treinados com as suas imagens.</p>
+        <ul>
+          <li><svg class="i" style="color:var(--lumen)"><use href="#i-check"/></svg>Contagem ao vivo pela câmera</li>
+          <li><svg class="i" style="color:var(--lumen)"><use href="#i-check"/></svg>Experimentos com curvas ao longo do tempo</li>
+          <li><svg class="i" style="color:var(--lumen)"><use href="#i-check"/></svg>Modelos que aprendem com o seu laboratório</li>
+        </ul>
+        <span class="chip"><span class="dot dot--amber"></span>Em teste fechado</span>
+      </div>
+      <div class="mac__shot glass reveal"><img src="assets/img/mac-analise.jpg" alt="Tela de análise do app Linoa para Mac contando 144 colônias numa placa" loading="lazy" width="1440" height="900"></div>
+    </div>
+  </section>
+
+  <section class="cta wrap reveal">
+    <div class="mono-label">Comece agora</div>
+    <h2>Veja o que importa.</h2>
+    <a class="btn btn--primary" href="app/" style="--h:52px;padding:0 30px;font-size:15.5px">Abrir a Linoa no navegador <svg class="i"><use href="#i-arrow"/></svg></a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="./" style="font-size:17px"><svg class="mark" style="color:var(--ink);width:20px;height:20px"><use href="#mark"/></svg>linoa</a>
+    <span>© 2026 Linoa Labs · Visão computacional que fica no seu laboratório.</span>
+    <a href="app/">Abrir a Linoa</a>
+  </div>
+</footer>
+
+<script src="assets/detector.js"></script>
+<script>
+(() => {
+  // Arte dos furos IPVL (pontos escuros pseudoaleatórios)
+  const art = document.getElementById('ipvlArt');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) {
+    const d = 3 + rnd() * 6, el = document.createElement('i');
+    el.style.cssText = `left:${4 + rnd() * 90}%;top:${4 + rnd() * 88}%;width:${d}px;height:${d}px`;
+    art.appendChild(el);
+  }
+
+  // Revelar ao rolar
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  // Demonstração: a contagem acontece de verdade, aqui no navegador
+  const img = document.getElementById('demoImg'), svg = document.getElementById('demoSvg');
+  const scan = document.getElementById('demoScan'), countEl = document.getElementById('demoCount'), timeEl = document.getElementById('demoTime');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = new Intl.NumberFormat('pt-BR');
+
+  function bracket(d) {
+    const a = Math.min(d.w, d.h) * 0.3, x = d.x, y = d.y, X = d.x + d.w, Y = d.y + d.h;
+    return `M${x} ${y + a}V${y}H${x + a}M${X - a} ${y}H${X}V${y + a}M${X} ${Y - a}V${Y}H${X - a}M${x + a} ${Y}H${x}V${Y - a}`;
+  }
+
+  function run() {
+    scan.classList.toggle('run', !reduce);
+    const W = img.naturalWidth, H = img.naturalHeight, s = Math.max(1, Math.max(W, H) / 1000);
+    const w = Math.round(W / s), h = Math.round(H / s);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(img, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    setTimeout(() => {
+      const r = LinoaDetector.detect(data, w, h, s, LinoaDetector.settingsFor('colonias'));
+      const dets = r.detections.slice().sort((a, b) => (a.y - b.y) || (a.x - b.x));
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = dets.map((d) => `<path d="${bracket(d)}"${d.status === 'review' ? ' class="rev"' : ''}/>`).join('');
+      const paths = svg.querySelectorAll('path');
+      const total = dets.length, dur = reduce ? 0 : 1300, t0 = performance.now();
+      const step = (t) => {
+        const k = dur ? Math.min(1, (t - t0) / dur) : 1, n = Math.round(total * (1 - Math.pow(1 - k, 3)));
+        for (let i = 0; i < n; i++) paths[i].classList.add('on');
+        countEl.textContent = fmt.format(n);
+        if (k < 1) requestAnimationFrame(step); else scan.classList.remove('run');
+      };
+      requestAnimationFrame(step);
+      timeEl.textContent = `contado agora, no seu navegador · ${fmt.format(Math.round(r.elapsedMs))} ms`;
+    }, reduce ? 0 : 600);
+  }
+  if (img.complete && img.naturalWidth) run(); else img.addEventListener('load', run, { once: true });
+})();
+</script>
+</body>
+</html>

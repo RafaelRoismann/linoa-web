@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linoa</title>
+<meta name="description" content="Linoa no navegador: conte e meça colônias, células e sementes. A imagem é processada no seu computador.">
+<meta name="theme-color" content="#F5F6F4">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/linoa.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+<div class="atmosphere" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24"><path d="M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="#2E8F6F"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></symbol>
+  <symbol id="i-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m14.3 3.8-4.6 8M19.6 8.5h-9.2M18 17.2l-4.6-8M9.7 20.2l4.6-8M4.4 15.5h9.2M6 6.8l4.6 8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="m5 4 13 6.5-5.5 1.5L10.5 18z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m20.5 15.5-4.5-4.5-9.5 8.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17"/></symbol>
+  <symbol id="i-colonias" viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="17.5" cy="6.5" r="2"/><circle cx="6.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17.5" cy="12" r="2"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="12" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></symbol>
+  <symbol id="i-celulas" viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><circle cx="8" cy="9" r="1.2"/><circle cx="16.5" cy="15.5" r="3.5"/><circle cx="16.5" cy="15.5" r="1"/><circle cx="17" cy="6" r="1.6"/></symbol>
+  <symbol id="i-sementes" viewBox="0 0 24 24"><path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19 13 11"/></symbol>
+  <symbol id="i-ipvl" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 2.4"/><circle cx="9" cy="10" r=".9" fill="currentColor"/><circle cx="14.5" cy="9" r=".9" fill="currentColor"/><circle cx="13" cy="14.5" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2.5h6L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 4h4M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="side glass" aria-label="Navegação">
+    <a class="logo side__logo" href="../" title="linoa.com.br"><svg class="mark"><use href="#mark"/></svg>linoa</a>
+    <nav class="side__nav">
+      <button class="nav-item" data-view="inicio"><svg class="i"><use href="#i-home"/></svg><span>Início</span></button>
+      <button class="nav-item" data-view="analise"><svg class="i"><use href="#i-scan"/></svg><span>Análise</span></button>
+      <button class="nav-item" data-view="aovivo"><svg class="i"><use href="#i-aperture"/></svg><span>Ao vivo</span></button>
+    </nav>
+    <div class="side__recent">
+      <div class="mono-label" style="padding:0 12px 8px">Recentes</div>
+      <ul id="sideRecents" class="side__list"></ul>
+    </div>
+    <div class="side__privacy">
+      <span class="lock"><svg class="i"><use href="#i-lock"/></svg></span>
+      <div><strong>Processado neste computador.</strong><br>Nada sai do laboratório.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- INÍCIO -->
+    <section class="view view--inicio" data-view="inicio" aria-labelledby="t-inicio">
+      <header class="home-head">
+        <div>
+          <div class="mono-label">Linoa · visão computacional local</div>
+          <h1 id="t-inicio">Veja o que importa.</h1>
+          <p>Conte e meça colônias, células e sementes direto no navegador. Sem upload: a imagem é processada neste computador.</p>
+        </div>
+        <div class="kinds" role="radiogroup" aria-label="O que vamos contar?">
+          <div class="mono-label kinds__label">O que vamos contar?</div>
+          <div class="kinds__row" id="kinds"></div>
+        </div>
+      </header>
+
+      <div class="drop glass" id="drop" tabindex="0" role="button" aria-label="Escolher ou soltar imagens para analisar">
+        <div class="drop__in">
+          <svg class="drop__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="#2E8F6F"/></svg>
+          <div class="drop__title" id="dropTitle">Arraste imagens de colônias aqui</div>
+          <div class="drop__sub mono">PNG, JPG ou WebP · processado localmente</div>
+          <div class="drop__btns">
+            <button class="btn btn--primary" id="pick">Escolher arquivos</button>
+            <button class="btn" id="sample">Abrir amostra</button>
+          </div>
+        </div>
+        <input type="file" id="file" accept="image/*,.tif,.tiff" multiple hidden>
+      </div>
+
+      <div class="recent-head">
+        <h2>Análises recentes</h2>
+        <span class="mono" id="recentCount"></span>
+      </div>
+      <div class="recent-grid" id="recentGrid"></div>
+    </section>
+
+    <!-- ANÁLISE -->
+    <section class="view view--analise" data-view="analise" aria-label="Análise">
+      <div class="an-empty" id="anEmpty">
+        <svg class="drop__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V3h5.5M15.5 3H21v5.5M21 15.5V21h-5.5M8.5 21H3v-5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="#2E8F6F"/></svg>
+        <h2>Nenhuma imagem aberta</h2>
+        <p>Escolha uma imagem no Início ou abra uma amostra.</p>
+        <div style="display:flex;gap:10px;justify-content:center"><button class="btn btn--primary" data-go="inicio">Ir para o Início</button><button class="btn" data-sample>Abrir amostra</button></div>
+      </div>
+
+      <div class="an" id="an" hidden>
+        <div class="an__left">
+          <div class="an__title glass">
+            <span class="mono-label">Análise</span>
+            <input class="an__name" id="anName" aria-label="Nome da análise" spellcheck="false">
+            <span class="mono an__meta" id="anMeta"></span>
+          </div>
+          <div class="stage" id="stage">
+            <div class="frame" id="frame">
+              <img id="anImg" alt="">
+              <svg id="overlay" class="overlay" aria-hidden="true"></svg>
+              <div class="tip mono" id="tip" hidden></div>
+              <div class="busy" id="busy" hidden><span class="busy__scan"></span><span class="chip"><span class="dot"></span>Analisando…</span></div>
+            </div>
+          </div>
+          <div class="toolbar glass" role="toolbar" aria-label="Ferramentas">
+            <div class="seg" id="tools">
+              <button data-tool="inspect" class="on" title="Inspecionar (V)"><svg class="i"><use href="#i-pointer"/></svg><span>Inspecionar</span></button>
+              <button data-tool="add" title="Adicionar (A)"><svg class="i"><use href="#i-plus"/></svg><span>Adicionar</span></button>
+              <button data-tool="remove" title="Remover (R)"><svg class="i"><use href="#i-minus"/></svg><span>Remover</span></button>
+            </div>
+            <label class="toggle"><input type="checkbox" id="labels"><span class="toggle__ui"></span><span>Etiquetas</span></label>
+            <div class="toolbar__sp"></div>
+            <button class="ibtn" id="undo" title="Desfazer (⌘Z)" aria-label="Desfazer"><svg class="i"><use href="#i-undo"/></svg></button>
+            <button class="ibtn" id="redo" title="Refazer (⇧⌘Z)" aria-label="Refazer"><svg class="i"><use href="#i-redo"/></svg></button>
+            <button class="ibtn" id="exportPng" title="Exportar imagem anotada" aria-label="Exportar imagem anotada"><svg class="i"><use href="#i-image"/></svg></button>
+            <button class="btn btn--primary btn--sm" id="exportCsv"><svg class="i"><use href="#i-download"/></svg>Exportar CSV</button>
+          </div>
+        </div>
+
+        <aside class="panel glass" aria-label="Resultado">
+          <div class="mono-label" style="color:var(--lumen-ink)">Resultado</div>
+          <div class="big mono-num" id="rCount" aria-live="polite">0</div>
+          <div class="big-unit" id="rUnit">colônias na imagem</div>
+          <div class="chips"><span class="chip"><span class="dot"></span><span id="rDet">0 detectadas</span></span><button class="chip chip--btn" id="rRevBtn" title="Mostrar a próxima para revisar"><span class="dot dot--amber"></span><span id="rRev">0 revisar</span></button><span class="chip" id="rManWrap" hidden><span class="dot dot--sky"></span><span id="rMan">0 manuais</span></span></div>
+
+          <dl class="stats">
+            <div><dt>Confiança média</dt><dd class="mono" id="sConf">—</dd></div>
+            <div><dt>Tempo de processamento</dt><dd class="mono" id="sTime">—</dd></div>
+            <div><dt>Diâmetro médio</dt><dd class="mono" id="sDiam">—</dd></div>
+            <div><dt>Contraste</dt><dd class="mono" id="sPol">—</dd></div>
+          </dl>
+
+          <div class="hist-head"><strong>Diâmetros</strong><span class="mono">px</span></div>
+          <div class="hist" id="hist"></div>
+          <div class="hist-axis mono"><span id="hMin"></span><span id="hMid"></span><span id="hMax"></span></div>
+
+          <div class="adj">
+            <strong>Ajustes de detecção</strong>
+            <label class="field"><span>Tipo de análise</span>
+              <select id="kindSel"></select>
+            </label>
+            <div class="seg seg--small" id="pol" role="radiogroup" aria-label="Contraste">
+              <button data-pol="auto" class="on">Auto</button><button data-pol="bright">Claros</button><button data-pol="dark">Escuros</button>
+            </div>
+            <label class="slider"><span>Sensibilidade</span><input type="range" id="sens" min="0.5" max="1.5" step="0.05" value="1"><span class="mono" id="sensV">1,0</span></label>
+          </div>
+          <p class="hint">Detecção clássica, 100% local. Passe o mouse para ver a confiança. Em Inspecionar, clique numa detecção âmbar para confirmá-la. Atalhos: V, A, R e ⌘Z.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- AO VIVO -->
+    <section class="view view--aovivo" data-view="aovivo" aria-label="Ao vivo">
+      <div class="live">
+        <div class="an__title glass">
+          <span class="mono-label">Ao vivo</span>
+          <span class="live__title">Câmera do microscópio</span>
+          <select id="camSel" class="cam-sel" aria-label="Câmera"></select>
+        </div>
+        <div class="live__stage glass">
+          <video id="video" playsinline muted></video>
+          <svg id="liveSvg" class="overlay" aria-hidden="true"></svg>
+          <div class="live__off" id="liveOff">
+            <svg class="i" style="width:40px;height:40px;color:var(--graphite)"><use href="#i-camera"/></svg>
+            <h2>Conecte a câmera do microscópio</h2>
+            <p id="liveMsg">O vídeo é analisado aqui, quadro a quadro. Nada é gravado nem enviado.</p>
+            <button class="btn btn--primary" id="camStart">Ligar câmera</button>
+          </div>
+          <div class="live__hud glass glass--milk" id="liveHud" hidden>
+            <div class="mono-label" style="color:var(--lumen-ink)">Agora</div>
+            <div class="big mono-num" id="liveCount" style="font-size:56px">0</div>
+            <div class="big-unit" id="liveUnit">colônias no quadro</div>
+          </div>
+        </div>
+        <div class="toolbar glass">
+          <div class="seg seg--small" id="liveKinds"></div>
+          <div class="toolbar__sp"></div>
+          <button class="btn btn--sm" id="camStop" disabled>Desligar</button>
+          <button class="btn btn--primary btn--sm" id="capture" disabled><svg class="i"><use href="#i-camera"/></svg>Capturar quadro</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast glass glass--milk" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../assets/detector.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

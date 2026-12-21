@@ -1,0 +1,136 @@
+/* Linoa — tokens e componentes compartilhados (brandbook v3) */
+
+@font-face { font-family: "Geist"; src: url("fonts/Geist-ExtraLight.woff2") format("woff2"); font-weight: 200; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("fonts/Geist-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("fonts/Geist-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("fonts/Geist-Medium.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Medium.woff2") format("woff2"); font-weight: 500 600; font-display: swap; }
+
+:root {
+  --paper: #F5F6F4;
+  --surface: #ECEEEB;
+  --ink: #1C2420;
+  --graphite: #5F6964;
+  --hairline: #DDE1DD;
+  --salvia: #3F6E5C;
+  --salvia-deep: #2F5446;
+  --mist: #DFE6E2;
+  --sky: #D6E5EE;
+  --areia: #ECE5D8;
+  --lumen: #2E8F6F;
+  --lumen-ink: #24715A;
+  --lumen-on-image: #6FE0B5;
+  --amber: #F2C94C;
+  --error: #C4162A;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 24px; --radius-xl: 36px; --radius-full: 9999px;
+  --shadow-soft: 0 16px 52px rgba(28, 36, 32, .13), 0 1px 2px rgba(28, 36, 32, .06);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 320ms;
+
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+  line-height: 1.5;
+}
+img, svg, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--lumen); outline-offset: 3px; border-radius: 6px; }
+
+.mono-label {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Atmosfera: campos de cor desfocados ao fundo */
+.atmosphere {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 45% at 85% 8%, rgba(214, 229, 238, .95), transparent 70%),
+    radial-gradient(45% 50% at 12% 95%, rgba(223, 230, 226, .9), transparent 70%),
+    radial-gradient(35% 35% at 95% 90%, rgba(236, 229, 216, .8), transparent 70%),
+    var(--paper);
+}
+
+/* Logo: símbolo (mira + ponto lúmen) */
+.mark { width: 24px; height: 24px; flex: none; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; font-size: 21px; letter-spacing: -.02em; color: var(--ink); }
+
+/* Vidro líquido (bolha) */
+.glass {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, transparent 50%, rgba(0,0,0,.03)),
+    rgba(250, 251, 250, .62);
+  -webkit-backdrop-filter: blur(34px) saturate(150%);
+  backdrop-filter: blur(34px) saturate(150%);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255,255,255,.85), inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.glass--milk { background-color: rgba(252, 253, 252, .82); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Botões em pílula */
+.btn {
+  --h: 44px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: var(--h); padding: 0 22px;
+  border-radius: var(--radius-full);
+  border: 0; cursor: pointer; text-decoration: none;
+  font-size: 14.5px; font-weight: 500; white-space: nowrap;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.55));
+  box-shadow: 0 8px 24px rgba(28,36,32,.09), 0 1px 2px rgba(28,36,32,.08), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.6);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(28,36,32,.12), 0 1px 2px rgba(28,36,32,.08), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.7); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn--primary {
+  color: var(--salvia-deep);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    linear-gradient(60deg, rgba(63,110,92,.34), rgba(214,229,238,.75) 65%, rgba(255,255,255,.9));
+}
+.btn--dark { color: #fff; background: linear-gradient(180deg, #2b3631, var(--ink)); box-shadow: 0 10px 28px rgba(28,36,32,.25), inset 0 1px 0 rgba(255,255,255,.18); }
+.btn--sm { --h: 34px; padding: 0 14px; font-size: 13px; }
+.btn--quiet { background: transparent; box-shadow: none; }
+.btn--quiet:hover { background: rgba(255,255,255,.6); box-shadow: none; }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+.btn svg { width: 16px; height: 16px; }
+
+/* Ícones Lucide, traço 1,5 */
+.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: var(--radius-full); background: rgba(255,255,255,.75); box-shadow: inset 0 0 0 1px var(--hairline); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lumen); flex: none; }
+.dot--amber { background: var(--amber); }
+.dot--sky { background: #7FA9C4; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
