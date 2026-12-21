@@ -29,7 +29,7 @@
 
   const PRESETS = {
     colonias: {},
-    celulas: { polarity: 'dark', minSizeFrac: 0.004, maxSizeFrac: 0.06, reviewFill: 0.9 },
+    celulas: { polarity: 'auto', minSizeFrac: 0.004, maxSizeFrac: 0.06, reviewFill: 0.9 },
     sementes: { polarity: 'dark', maxAspect: 4, minSizeFrac: 0.01, maxSizeFrac: 0.16, clumpFactor: 3.5, reviewFill: 0.8 },
     ipvl: { polarity: 'dark', minSizeFrac: 0.006, maxSizeFrac: 0.07, maxAspect: 1.9, clumpFactor: 2.5, reviewFill: 0.9 },
   };

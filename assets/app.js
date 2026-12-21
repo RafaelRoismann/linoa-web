@@ -14,7 +14,7 @@
     colonias: { label: 'Colônias', one: 'colônia', many: 'colônias', tag: 'COLÔNIA', icon: 'i-colonias', drop: 'Arraste imagens de colônias aqui',
       sample: '../assets/img/placa.jpg', sampleName: 'Placa de Petri — colônias', sampleMeta: 'Ágar nutriente, 24 h, 37 °C' },
     celulas: { label: 'Células', one: 'célula', many: 'células', tag: 'CÉLULA', icon: 'i-celulas', drop: 'Arraste imagens de células aqui',
-      sample: '../assets/img/celulas.jpg', sampleName: 'Campo de células', sampleMeta: 'Microscopia, aumento 20×' },
+      sample: '../assets/img/real/nucleos.jpg', sampleName: 'Núcleos de células HeLa', sampleMeta: 'DAPI, fluorescência · foto real, CC BY 4.0' },
     sementes: { label: 'Sementes', one: 'semente', many: 'sementes', tag: 'SEMENTE', icon: 'i-sementes', drop: 'Arraste imagens de sementes aqui',
       sample: '../assets/img/sementes.jpg', sampleName: 'Lote de sementes', sampleMeta: 'Fundo claro, luz difusa' },
     ipvl: { label: 'Furos IPVL', one: 'furo', many: 'furos', tag: 'FURO', icon: 'i-ipvl', drop: 'Arraste imagens da membrana perivitelina aqui',
