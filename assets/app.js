@@ -636,7 +636,7 @@
     $('#pfName').textContent = on ? (profile.nome || profile.email) : 'Modo local';
     $('#pfEmail').textContent = on ? profile.email : (Auth && Auth.enabled ? 'Sem conta conectada' : 'Contas do laboratório em ativação');
     $('#pfSignIn').hidden = on; $('#pfSignOut').hidden = !on;
-    $('#pfAccount').hidden = !on; $('#pfSecurity').hidden = !on; $('#pfLocal').hidden = on;
+    $('#pfAccount').hidden = !on; $('#pfSecurity').hidden = !on; $('#pfLocal').hidden = !(on && profile.offline);
     if (on) { $('#pfLab').textContent = profile.offline ? 'Servidor offline' : profile.laboratorio || '—'; $('#pfRole').textContent = profile.offline ? '—' : Auth.papelLabel(profile.papel); }
     $('#pfKind').value = state.kind;
     const n = recents.list().length;
@@ -650,7 +650,7 @@
       if (profile) { try { await Auth.savePreferences({ tipo_padrao: e.target.value }); } catch { /* fica local */ } }
       toast('Preferência salva.');
     });
-    $('#pfSignOut').addEventListener('click', async () => { await Auth.signOut(); profile = null; renderAccount(); toast('Você saiu da conta. As análises continuam neste navegador.'); });
+    $('#pfSignOut').addEventListener('click', async () => { await Auth.signOut(); location.replace('../entrar/'); });
     $('#pfPassForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const v = $('#pfPass').value, m = $('#pfPassMsg'); m.hidden = false;
@@ -666,7 +666,7 @@
       recents.save([]); renderRecents(); state.doc = null; $('#pfConfirm').hidden = true; renderProfile();
       toast('Análises apagadas deste navegador.');
     });
-    if (Auth) Auth.onChange(() => loadProfile());
+    if (Auth) Auth.onChange((sess) => { if (!sess) { location.replace('../entrar/?next=' + encodeURIComponent('/app/' + location.hash)); return; } loadProfile(); });
   }
 
   // ---------- início ----------

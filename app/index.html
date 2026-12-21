@@ -234,9 +234,9 @@
           <p class="hint">Nome, laboratório e papel são definidos pelo administrador no app Linoa do computador do laboratório.</p>
         </article>
 
-        <article class="glass pf-card" id="pfLocal">
-          <h2>Modo local</h2>
-          <p class="pf-p">Você pode usar tudo sem conta. As análises ficam guardadas só neste navegador. Com uma conta do seu laboratório, você entra com e-mail e senha em qualquer computador.</p>
+        <article class="glass pf-card" id="pfLocal" hidden>
+          <h2>Sem conexão com o laboratório</h2>
+          <p class="pf-p">O servidor de contas do laboratório não respondeu. Você continua conectado e as análises ficam guardadas neste navegador.</p>
         </article>
 
         <article class="glass pf-card">
@@ -273,6 +273,13 @@
 
 <script src="../assets/config.js"></script>
 <script src="../assets/auth.js"></script>
+<script>
+  // Só entra quem fez login.
+  if (!window.LinoaAuth || !LinoaAuth.session()) {
+    document.documentElement.style.visibility = 'hidden';
+    location.replace('../entrar/?next=' + encodeURIComponent('/app/' + location.search + location.hash));
+  }
+</script>
 <script src="../assets/detector.js"></script>
 <script src="../assets/app.js"></script>
 </body>
